@@ -319,6 +319,21 @@ details[open].card>summary::after{content:"▴"}
 .hop-n{background:var(--card);border:2px solid var(--sky);border-radius:12px;padding:4px 10px;color:var(--ink)}
 @media (max-width:380px){ .problem{font-size:2.1rem} .tf{grid-template-columns:repeat(5,22px);grid-auto-rows:22px} .nkey{min-height:52px} .rod{height:96px} .flat{width:96px;height:96px;background-size:9.2px 9.2px} }
 
+/* Fact family house */
+.house{display:flex;flex-direction:column;align-items:center;width:100%;max-width:360px;align-self:center}
+.roof{width:100%;aspect-ratio:2.4;max-height:150px;background:var(--oops);clip-path:polygon(50% 0,100% 100%,0 100%);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:8px;color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.roof-top{font-size:1.9rem;line-height:1.1}
+.roof-row{display:flex;gap:56px;font-size:1.6rem}
+.house-body{width:88%;display:flex;flex-direction:column;gap:6px;background:var(--card);border:3px solid var(--oops);border-top:0;border-radius:0 0 14px 14px;padding:10px}
+.fam-row{appearance:none;font-family:inherit;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:1.5rem;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
+.fam-row.active{border-color:var(--sky);box-shadow:0 0 0 3px var(--sky-soft)}
+.fam-row.wrong{border-color:var(--oops);background:var(--oops-soft)}
+.fam-row.ok{border-color:var(--leaf);background:var(--leaf-soft)}
+.fam-blank{display:inline-block;min-width:1.8em;border-bottom:3px solid var(--muted);color:var(--muted)}
+.fam-blank.has{color:var(--ink);border-bottom-color:var(--sky)}
+.roof-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.roof-btn{min-width:84px;min-height:64px;font-size:1.8rem}
+
 /* Story problems */
 .story{display:flex;gap:12px;align-items:flex-start;background:var(--sun-soft);border:2px solid var(--sun-deep);border-radius:20px;padding:14px 16px}
 .story-emoji{font-size:2.6rem;line-height:1;flex:none}
@@ -327,7 +342,7 @@ details[open].card>summary::after{content:"▴"}
 .problem.small{font-size:1.9rem}
 .story-math{font-size:1.2rem;font-weight:600}
 .story-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:2px dashed var(--line);border-radius:18px;padding:8px 10px 8px 14px}
-#storyBtn[aria-pressed="true"]{background:var(--leaf);color:var(--leaf-ink);box-shadow:0 3px 0 var(--leaf-deep)}
+#famBtn[aria-pressed="true"],#storyBtn[aria-pressed="true"]{background:var(--leaf);color:var(--leaf-ink);box-shadow:0 3px 0 var(--leaf-deep)}
 @media (max-width:380px){ .story-text{font-size:1.15rem} .story-emoji{font-size:2.1rem} }
 
 /* Confetti */
@@ -455,6 +470,10 @@ details[open].card>summary::after{content:"▴"}
     <div class="story-toggle">
       <span class="set-name"><span>📖 Story problems</span><small>About 1 in 3 questions becomes a short story, like “Maya has 7 apples…”.</small></span>
       <button id="storyBtn" class="btn btn-ghost small" type="button" aria-pressed="true">On</button>
+    </div>
+    <div class="story-toggle">
+      <span class="set-name"><span>🏠 Fact families</span><small id="famInfo">When a fact blooms 🌸, its family joins practice, plus a bonus house puzzle.</small></span>
+      <button id="famBtn" class="btn btn-ghost small toggle-btn" type="button" aria-pressed="true">On</button>
     </div>
     <p id="setMsg" class="msg" aria-live="polite"></p>
   </div>
@@ -1283,6 +1302,7 @@ function sayWord(word, again){
 function nextQuestion(){
   if (!G) return;
   clearGameTimers(); stopNative(); carry = ''; lastLetters = '';
+  if (G.pendingHouse){ var fam = G.pendingHouse; G.pendingHouse = null; renderHouse(fam); return; }
   if (!G.queue.length || G.turn >= (G.maxTurns || MAX_TURNS)){ endRound(); return; }
   var w = G.queue.shift();
   if (G.review) w.asked = true;
@@ -1444,7 +1464,14 @@ function answer(ok){
     var gain = G.streak >= 3 ? 2 : 1;
     if (G.math) p.math.stars += gain; else p.stars += gain;
     G.stars += gain;
-    if (w.streak >= 3){ w.streak = 3; w.mastered = true; } else reinsert(w, 2);
+    G.unlocked = 0;
+    if (w.streak >= 3){
+      w.streak = 3; w.mastered = true;
+      if (G.math && !G.review && p.math.families){
+        var fam = familyOf(w);
+        if (fam){ G.unlocked = addMathItems(p, fam.facts.map(function(f){ return [f.a, f.op, f.b]; }), 'family'); G.pendingHouse = fam; }
+      }
+    } else reinsert(w, 2);
     save(); updateTopBar();
     showCorrect(w, before, gain);
   } else {
@@ -1469,6 +1496,7 @@ function showCorrect(w, before, gain){
     h('p', { class: 'growth', 'aria-label': w.mastered ? w.w + ' is mastered!' : w.w + ' is growing' }, before + ' → ' + growth(w)),
     h('p', { class: 'gain' }, '+' + gain + ' ⭐' + (G.streak >= 3 ? '  🔥 ' + G.streak + ' in a row!' : '')),
     (G.math && G.story) ? h('p', { class: 'story-math' }, 'The math: ' + w.w + ' = ' + w.ans) : null,
+    (G.math && G.pendingHouse) ? h('p', { class: 'story-math' }, '🏠 ' + (G.unlocked ? 'Unlocked' : 'Next up:') + ' the ' + G.pendingHouse.roof.join(' · ') + ' fact family!') : null,
     w.mastered ? h('p', null, G.review ? '“' + w.w + '” remembered! 🌸' : '“' + w.w + '” is mastered! 🌸') : null,
     next));
   next.focus({ preventScroll: true });
@@ -1646,7 +1674,7 @@ function sanitizeMath(m){
     if (!/^[xd]\d+$/.test(id)) return;
     genSet(id).forEach(function(t){ var x = makeMathItem(t[0], t[1], t[2], id); if (x && !seen[x.w]){ seen[x.w] = 1; items.push(x); } });
   });
-  return { items: items, sets: sets, stars: clampInt(m.stars, 0, 1e7), stories: m.stories !== false };
+  return { items: items, sets: sets, stars: clampInt(m.stars, 0, 1e7), stories: m.stories !== false, families: m.families !== false };
 }
 function genSet(id){
   var out = [], a, b, c;
@@ -1759,6 +1787,12 @@ function renderMathHome(p){
   }
   tableButtons(tr, TIMES, 'x', '×', 'table');
   tableButtons($('divRow'), DIVS, 'd', '÷', 'facts');
+  var fb = $('famBtn'), fon = p.math.families;
+  fb.setAttribute('aria-pressed', fon ? 'true' : 'false'); fb.textContent = fon ? '✓ On' : 'Off';
+  fb.setAttribute('aria-label', 'Fact families ' + (fon ? 'on' : 'off'));
+  var famItems = p.math.items.filter(function(it){ return it.set === 'family'; });
+  $('famInfo').textContent = 'When a fact blooms 🌸, its family joins practice, plus a bonus house puzzle.' +
+    (famItems.length ? ' ' + plural(famItems.length, 'family fact') + ' unlocked so far.' : '');
   var sb = $('storyBtn'), on = p.math.stories;
   sb.setAttribute('aria-pressed', on ? 'true' : 'false'); sb.textContent = on ? '✓ On' : 'Off';
   sb.setAttribute('aria-label', 'Story problems ' + (on ? 'on' : 'off'));
@@ -1833,6 +1867,93 @@ function makeStory(w, name){
   if ((w.op === '×' || w.op === '÷') && (w.a === 1 || w.b === 1)) return null;   // "1 equal team" reads oddly
   var r = pick(STORIES[w.op])(name, w.a, w.b, pick(STORY_ITEMS));
   return { text: r[0], emoji: r[1] };
+}
+/* ---------- fact families ---------- */
+// The family of a fact: 3 × 4 = 12 → 3 × 4, 4 × 3, 12 ÷ 3, 12 ÷ 4.  7 + 8 = 15 → 7 + 8, 8 + 7, 15 − 7, 15 − 8.
+function familyOf(w){
+  var x, y, z, list;
+  if (w.op === '+' || w.op === '−'){
+    if (w.op === '+'){ x = w.a; y = w.b; z = w.ans; } else { z = w.a; x = w.b; y = w.ans; }
+    if (!x || !y) return null;
+    list = [[x, '+', y], [y, '+', x], [z, '−', x], [z, '−', y]];
+  } else {
+    if (w.op === '×'){ x = w.a; y = w.b; z = w.ans; } else { z = w.a; x = w.b; y = w.ans; }
+    if (!x || !y) return null;
+    list = [[x, '×', y], [y, '×', x], [z, '÷', x], [z, '÷', y]];
+  }
+  var seen = {}, facts = [];
+  list.forEach(function(t){ var it = makeMathItem(t[0], t[1], t[2]); if (it && !seen[it.w]){ seen[it.w] = 1; facts.push(it); } });
+  if (facts.length < 2) return null;
+  return { roof: [Math.min(x, y), Math.max(x, y), z], facts: facts, kind: (w.op === '+' || w.op === '−') ? 'add' : 'times' };
+}
+function renderHouse(fam){
+  var p = G.player, stage = $('stage'); stage.replaceChildren();
+  G.qid++; G.spell = null; G.story = null; G.answered = true;   // a bonus puzzle: not a normal question
+  updateTopBar();
+  var qid = G.qid, facts = fam.facts, vals = facts.map(function(){ return null; }), wrong = {}, active = 0, buf = '', done = false;
+  var choices = fam.roof.filter(function(n, i){ return fam.roof.indexOf(n) === i; }).sort(function(a, b){ return a - b; });
+  var say = 'Fact family! ' + fam.roof[0] + ', ' + fam.roof[1] + ' and ' + fam.roof[2] + ' belong together. Fill in the house.';
+  stage.append(qHead('🏠 Fact family!', 'These 3 numbers belong together. Tap a number to fill each blank.', say));
+  var house = h('div', { class: 'house' });
+  var roof = h('div', { class: 'roof', 'aria-label': 'Roof numbers: ' + fam.roof.join(', ') },
+    h('span', { class: 'roof-top' }, fam.roof[2]), h('span', { class: 'roof-row' }, h('span', null, fam.roof[0]), h('span', null, fam.roof[1])));
+  var rows = h('div', { class: 'house-body' });
+  var note = h('p', { class: 'mic-status', 'aria-live': 'polite' });
+  var pad = h('div', { class: 'roof-btns' });
+  choices.forEach(function(n){ pad.append(h('button', { class: 'btn btn-sun roof-btn', type: 'button', onclick: function(){ fill(n); } }, String(n))); });
+  house.append(roof, rows);
+  stage.append(house, note, pad);
+  function render(){
+    rows.replaceChildren();
+    facts.forEach(function(f, i){
+      var v = vals[i];
+      var b = h('button', { class: 'fam-row' + (i === active && !done ? ' active' : '') + (wrong[i] ? ' wrong' : '') + (done ? ' ok' : ''), type: 'button',
+        'aria-label': f.a + ' ' + OP_WORD[f.op] + ' ' + f.b + ' equals ' + (v == null ? 'blank' : v) },
+        f.w + ' = ', h('span', { class: 'fam-blank' + (v != null ? ' has' : '') }, v == null ? '?' : String(v)));
+      b.addEventListener('click', function(){ if (done) return; active = i; vals[i] = null; buf = ''; render(); });
+      rows.append(b);
+    });
+  }
+  function nextEmpty(){ for (var i = 0; i < vals.length; i++) if (vals[i] == null) return i; return -1; }
+  function fill(n){
+    if (done || !G || G.qid !== qid) return;
+    vals[active] = n; delete wrong[active]; buf = '';
+    var nx = nextEmpty();
+    if (nx < 0) check(); else { active = nx; render(); }
+  }
+  function check(){
+    wrong = {};
+    facts.forEach(function(f, i){ if (vals[i] !== f.ans) wrong[i] = 1; });
+    var bad = Object.keys(wrong).map(Number);
+    if (!bad.length){
+      done = true; keyHandler = null;
+      p.math.stars += 2; G.stars += 2; save(); updateTopBar();
+      render(); confetti();
+      note.textContent = '🎉 You know the whole family! +2 ⭐';
+      pad.replaceChildren(h('button', { class: 'btn btn-primary big', type: 'button', onclick: nextQuestion }, 'Next ➜'));
+      speak('You know the whole family! ' + facts.map(function(f){ return mathPlain(f) + ' is ' + f.ans; }).join('. ') + '.');
+      gameTimer(nextQuestion, 2000 + facts.length * 1800);
+      return;
+    }
+    bad.forEach(function(i){ vals[i] = null; });
+    active = bad[0];
+    note.textContent = 'Almost! Fix the orange ' + (bad.length === 1 ? 'one' : 'ones') + '. 💪';
+    render();
+  }
+  keyHandler = function(k){
+    if (done) return true;
+    if (k === 'back'){ vals[active] = null; buf = ''; render(); return true; }
+    if (k === 'enter'){ var ex = choices.filter(function(n){ return String(n) === buf; }); if (ex.length) fill(ex[0]); buf = ''; return true; }
+    if (!/^[0-9]$/.test(k)) return true;
+    buf += k;
+    var exact = choices.filter(function(n){ return String(n) === buf; });
+    var longer = choices.filter(function(n){ return String(n).indexOf(buf) === 0 && String(n) !== buf; });
+    if (exact.length && !longer.length) fill(exact[0]);
+    else if (!exact.length && !longer.length) buf = '';
+    return true;
+  };
+  render();
+  sayWord(say, false);
 }
 function storyEl(st){ return h('div', { class: 'story' }, h('span', { class: 'story-emoji', 'aria-hidden': 'true' }, st.emoji), h('p', { class: 'story-text' }, st.text)); }
 var NUMW = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
@@ -2345,6 +2466,11 @@ function setSubject(sub){ var p = cur(); if (!p || p.subject === sub) return; p.
 $('subSpell').addEventListener('click', function(){ setSubject('spell'); });
 $('subMath').addEventListener('click', function(){ setSubject('math'); });
 $('addMathBtn').addEventListener('click', onAddMath);
+$('famBtn').addEventListener('click', function(){
+  var p = cur(); if (!p) return;
+  p.math.families = !p.math.families; save(); renderHome();
+  setMsg($('setMsg'), p.math.families ? 'Fact families are on! 🏠' : 'Fact families are off. Facts already unlocked stay in practice.', 'good');
+});
 $('storyBtn').addEventListener('click', function(){
   var p = cur(); if (!p) return;
   p.math.stories = !p.math.stories; save(); renderHome();
