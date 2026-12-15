@@ -272,8 +272,11 @@ details[open].card>summary::after{content:"▴"}
 .tt-btn.done{background:var(--leaf-soft);border-color:var(--leaf)}
 .tt-btn.armed{background:var(--oops-soft);border-color:var(--oops);color:var(--oops-ink);font-size:.85rem}
 .tt-wrap{overflow-x:auto}
-.tt-map{display:grid;grid-template-columns:repeat(11,minmax(22px,1fr));gap:3px;min-width:270px;font-variant-numeric:tabular-nums}
-.tt-h,.tt-c{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:6px;font-size:.72rem}
+.tt-map{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px;min-width:236px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+@media (max-width:380px){ .tt-h,.tt-c{font-size:.58rem;border-radius:4px} }
+.tt-h,.tt-c{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:5px;font-size:.68rem}
+.lbl small.hint{font-weight:400;font-size:.85rem}
+@media (min-width:480px){ .tt-map{gap:3px} .tt-h,.tt-c{font-size:.78rem} }
 .tt-h{font-weight:700;color:var(--muted)}
 .tt-c.lvl0,.tt-key.lvl0{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
 .tt-c.lvl0{opacity:.55}
@@ -445,8 +448,10 @@ details[open].card>summary::after{content:"▴"}
     <h2>Pick what to practice</h2>
     <p class="hint">Tap ➕ Add to put a set of facts into practice. Each fact needs 3 right in a row to bloom 🌸.</p>
     <div id="mathSets" class="stack"></div>
-    <h3 class="lbl">✖️ Times tables</h3>
+    <h3 class="lbl">✖️ Times tables <small class="hint">(each goes up to ×12)</small></h3>
     <div id="timesRow" class="times-row"></div>
+    <h3 class="lbl">➗ Dividing <small class="hint">(÷3 means 3, 6, 9… up to 36, each divided by 3)</small></h3>
+    <div id="divRow" class="times-row"></div>
     <div class="story-toggle">
       <span class="set-name"><span>📖 Story problems</span><small>About 1 in 3 questions becomes a short story, like “Maya has 7 apples…”.</small></span>
       <button id="storyBtn" class="btn btn-ghost small" type="button" aria-pressed="true">On</button>
@@ -1610,8 +1615,10 @@ var MATH_SETS = [
   { id: 'sub20',   icon: '➖', name: 'Subtracting within 20',  hint: '15 − 7, 13 − 8…' },
   { id: 'two',     icon: '💯', name: '2-digit adding & subtracting', hint: '36 + 47, 52 − 18…' }
 ];
-var TIMES = [2, 3, 4, 5, 6, 7, 8, 9, 10];
-var SET_IDS = MATH_SETS.map(function(s){ return s.id; }).concat(TIMES.map(function(n){ return 'x' + n; }));
+var TIMES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];   // each table runs ×1 to ×12
+var DIVS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];    // ÷n sets: n×1 ÷ n up to n×12 ÷ n
+var TABLE_MAX = 12;
+var SET_IDS = MATH_SETS.map(function(s){ return s.id; }).concat(TIMES.map(function(n){ return 'x' + n; }), DIVS.map(function(n){ return 'd' + n; }));
 
 function calc(a, op, b){ return op === '+' ? a + b : op === '−' ? a - b : op === '×' ? a * b : (b ? a / b : NaN); }
 function makeMathItem(a, op, b, set){
@@ -1635,6 +1642,10 @@ function sanitizeMath(m){
   });
   var sets = [];
   (Array.isArray(m.sets) ? m.sets : []).forEach(function(id){ if (SET_IDS.indexOf(id) >= 0 && sets.indexOf(id) < 0) sets.push(id); });
+  sets.forEach(function(id){
+    if (!/^[xd]\d+$/.test(id)) return;
+    genSet(id).forEach(function(t){ var x = makeMathItem(t[0], t[1], t[2], id); if (x && !seen[x.w]){ seen[x.w] = 1; items.push(x); } });
+  });
   return { items: items, sets: sets, stars: clampInt(m.stars, 0, 1e7), stories: m.stories !== false };
 }
 function genSet(id){
@@ -1649,7 +1660,8 @@ function genSet(id){
     for (var i = 0; i < 6; i++){ a = 11 + rand(59); b = 11 + rand(Math.max(1, 99 - a - 10)); out.push([a, '+', b]); }
     for (i = 0; i < 6; i++){ a = 30 + rand(70); b = 11 + rand(Math.max(1, a - 20)); out.push([a, '−', b]); }
   }
-  if (/^x\d+$/.test(id)){ a = Number(id.slice(1)); for (b = 1; b <= 10; b++) out.push([a, '×', b]); }
+  if (/^x\d+$/.test(id)){ a = Number(id.slice(1)); for (b = 1; b <= TABLE_MAX; b++) out.push([a, '×', b]); }
+  if (/^d\d+$/.test(id)){ a = Number(id.slice(1)); for (b = 1; b <= TABLE_MAX; b++) out.push([a * b, '÷', a]); }
   return out;
 }
 function setKeys(p, id){
@@ -1672,7 +1684,7 @@ function addSet(p, id){
   if (p.math.sets.indexOf(id) < 0) p.math.sets.push(id);
   var n = addMathItems(p, genSet(id), id);
   save(); renderHome();
-  var name = id[0] === 'x' ? '×' + id.slice(1) + ' table' : MATH_SETS.filter(function(s){ return s.id === id; })[0].name;
+  var name = id[0] === 'x' ? '×' + id.slice(1) + ' table' : id[0] === 'd' ? '÷' + id.slice(1) + ' facts' : MATH_SETS.filter(function(s){ return s.id === id; })[0].name;
   setMsg($('setMsg'), n ? 'Added ' + plural(n, 'fact') + ' from ' + name + '! Tap ▶️ Play! when you’re ready.' : 'Those facts are already in your practice.', n ? 'good' : 'warn');
 }
 function removeSet(p, id){
@@ -1733,15 +1745,20 @@ function renderMathHome(p){
       h('span', { class: 'set-name' }, h('span', null, s.icon + ' ' + s.name), h('small', null, info)), btns));
   });
   var tr = $('timesRow'); tr.replaceChildren();
-  TIMES.forEach(function(n){
-    var id = 'x' + n, added = p.math.sets.indexOf(id) >= 0;
-    var keys = setKeys(p, id), its = p.math.items.filter(function(it){ return keys[it.w]; });
-    var done = its.length && its.every(function(it){ return it.mastered; });
-    var b = h('button', { class: 'tt-btn' + (added ? ' on' : '') + (done ? ' done' : ''), type: 'button', 'aria-pressed': added ? 'true' : 'false',
-      'aria-label': '×' + n + ' table' + (added ? ', added. Tap twice to remove.' : '') }, (done ? '🌸' : '×') + n);
-    b.addEventListener('click', function(){ if (!added) addSet(p, id); else armButton(b, 'Remove?', function(){ removeSet(p, id); }); });
-    tr.append(b);
-  });
+  function tableButtons(row, nums, prefix, sym, what){
+    row.replaceChildren();
+    nums.forEach(function(n){
+      var id = prefix + n, added = p.math.sets.indexOf(id) >= 0;
+      var keys = setKeys(p, id), its = p.math.items.filter(function(it){ return keys[it.w]; });
+      var done = its.length && its.every(function(it){ return it.mastered; });
+      var b = h('button', { class: 'tt-btn' + (added ? ' on' : '') + (done ? ' done' : ''), type: 'button', 'aria-pressed': added ? 'true' : 'false',
+        'aria-label': sym + n + ' ' + what + (added ? ', added. Tap twice to remove.' : '') }, (done ? '🌸' : sym) + n);
+      b.addEventListener('click', function(){ if (!added) addSet(p, id); else armButton(b, 'Remove?', function(){ removeSet(p, id); }); });
+      row.append(b);
+    });
+  }
+  tableButtons(tr, TIMES, 'x', '×', 'table');
+  tableButtons($('divRow'), DIVS, 'd', '÷', 'facts');
   var sb = $('storyBtn'), on = p.math.stories;
   sb.setAttribute('aria-pressed', on ? 'true' : 'false'); sb.textContent = on ? '✓ On' : 'Off';
   sb.setAttribute('aria-label', 'Story problems ' + (on ? 'on' : 'off'));
@@ -1758,24 +1775,24 @@ function renderMathHome(p){
 function renderTTMap(p){
   var lv = {};
   p.math.items.forEach(function(it){
-    if (it.op !== '×' || it.a < 1 || it.a > 10 || it.b < 1 || it.b > 10) return;
+    if (it.op !== '×' || it.a < 1 || it.a > TABLE_MAX || it.b < 1 || it.b > TABLE_MAX) return;
     var v = it.mastered ? 3 : it.streak >= 1 ? 2 : 1;
     [[it.a, it.b], [it.b, it.a]].forEach(function(c){ var k = c[0] + 'x' + c[1]; lv[k] = Math.max(lv[k] || 0, v); });
   });
   var g = $('ttMap'); g.replaceChildren();
   g.append(h('span', { class: 'tt-h corner' }, '×'));
-  for (var c = 1; c <= 10; c++) g.append(h('span', { class: 'tt-h' }, c));
+  for (var c = 1; c <= TABLE_MAX; c++) g.append(h('span', { class: 'tt-h' }, c));
   var mastered = 0;
-  for (var r = 1; r <= 10; r++){
+  for (var r = 1; r <= TABLE_MAX; r++){
     g.append(h('span', { class: 'tt-h' }, r));
-    for (c = 1; c <= 10; c++){
+    for (c = 1; c <= TABLE_MAX; c++){
       var l = lv[r + 'x' + c] || 0; if (l === 3) mastered++;
       g.append(h('span', { class: 'tt-c lvl' + l, title: r + ' × ' + c + ' = ' + (r * c) }, r * c));
     }
   }
-  g.setAttribute('aria-label', 'Times-table map: ' + mastered + ' of 100 facts mastered.');
+  g.setAttribute('aria-label', 'Times-table map: ' + mastered + ' of ' + (TABLE_MAX * TABLE_MAX) + ' facts mastered.');
   var any = Object.keys(lv).length;
-  $('ttCount').textContent = '🌸 ' + mastered + ' of 100 facts mastered' + (any ? (mastered ? '' : ' · keep playing to fill it in!') : ' · add a times table above to start');
+  $('ttCount').textContent = '🌸 ' + mastered + ' of ' + (TABLE_MAX * TABLE_MAX) + ' facts mastered' + (any ? (mastered ? '' : ' · keep playing to fill it in!') : ' · add a times table above to start');
 }
 
 /* speech helpers */
