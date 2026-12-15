@@ -1,0 +1,1570 @@
+<title>Spelling Safari</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="A spelling practice game for 2nd and 3rd graders.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spelling Safari">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#2a9d55">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232a9d55'/%3E%3Ctext x='50' y='72' font-size='64' text-anchor='middle'%3E%F0%9F%A6%89%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one centered column (max 560px), screens swap in place; play screen has a sticky top bar. */
+:root{
+  --bg:#eef8f1; --bg-deco:#dcf1e3; --card:#ffffff; --ink:#1d3a2a; --muted:#567262; --line:#cfe5d6;
+  --leaf:#2a9d55; --leaf-deep:#1d7a40; --leaf-ink:#ffffff; --leaf-soft:#d8f3e1;
+  --sun:#ffbf2e; --sun-deep:#d99a0b; --sun-ink:#4d3300; --sun-soft:#fff1c9;
+  --sky:#2b87d1; --sky-deep:#1f66a1; --sky-ink:#ffffff; --sky-soft:#dcefff;
+  --oops:#f08a24; --oops-deep:#c96c12; --oops-ink:#6e3700; --oops-soft:#ffead6;
+  --pinky:#e8669f; --ring:#9466dc; --middle:#3a8ddf; --pointer:#2fae66; --thumb:#9aa9a1;
+  --key:#ffffff; --key-ink:#1d3a2a; --palm:#f6e2cf; --palm-line:#e2c4a8;
+  --shadow:0 3px 0 rgba(29,58,42,.10);
+  --font:"Fredoka","Baloo 2","Nunito",ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f2219; --bg-deco:#133024; --card:#183427; --ink:#eaf6ee; --muted:#a2c0ae; --line:#2b4b3b;
+    --leaf:#46c476; --leaf-deep:#2a8a50; --leaf-ink:#06210f; --leaf-soft:#1e4a31;
+    --sun:#ffcc4d; --sun-deep:#c8961c; --sun-ink:#3a2800; --sun-soft:#463812;
+    --sky:#62b2f2; --sky-deep:#3a84c0; --sky-ink:#06223a; --sky-soft:#173a55;
+    --oops:#ffa057; --oops-deep:#c9732c; --oops-ink:#ffd9b3; --oops-soft:#4a2e14;
+    --pinky:#f283b4; --ring:#ae86ee; --middle:#5aa6f0; --pointer:#4cc882; --thumb:#71847a;
+    --key:#21402f; --key-ink:#eaf6ee; --palm:#6b5646; --palm-line:#866c58;
+    --shadow:0 3px 0 rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f2219; --bg-deco:#133024; --card:#183427; --ink:#eaf6ee; --muted:#a2c0ae; --line:#2b4b3b;
+  --leaf:#46c476; --leaf-deep:#2a8a50; --leaf-ink:#06210f; --leaf-soft:#1e4a31;
+  --sun:#ffcc4d; --sun-deep:#c8961c; --sun-ink:#3a2800; --sun-soft:#463812;
+  --sky:#62b2f2; --sky-deep:#3a84c0; --sky-ink:#06223a; --sky-soft:#173a55;
+  --oops:#ffa057; --oops-deep:#c9732c; --oops-ink:#ffd9b3; --oops-soft:#4a2e14;
+  --pinky:#f283b4; --ring:#ae86ee; --middle:#5aa6f0; --pointer:#4cc882; --thumb:#71847a;
+  --key:#21402f; --key-ink:#eaf6ee; --palm:#6b5646; --palm-line:#866c58;
+  --shadow:0 3px 0 rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--font);font-size:18px;line-height:1.4;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background-image:radial-gradient(circle at 12% 0%,var(--bg-deco) 0 120px,transparent 121px),radial-gradient(circle at 100% 30%,var(--bg-deco) 0 90px,transparent 91px);
+  background-repeat:no-repeat;min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button,input,textarea,select{font-family:inherit;color:inherit}
+.app{max-width:560px;margin:0 auto;padding-block:12px 28px}
+.screen{display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:2rem;font-weight:700}
+h2{font-size:1.3rem;font-weight:600}
+p{margin:0}
+.center{text-align:center}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow);min-width:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{min-width:0}
+.stack{display:flex;flex-direction:column;gap:10px}
+.hint{color:var(--muted);font-size:1rem}
+.msg{font-size:1rem;color:var(--sky-deep);min-height:0}
+.msg:empty{display:none}
+.msg.warn{color:var(--oops-ink);background:var(--oops-soft);border-radius:14px;padding:10px 12px}
+.msg.good{color:var(--leaf-deep);background:var(--leaf-soft);border-radius:14px;padding:10px 12px}
+:root[data-theme="dark"] .msg{color:var(--sky)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .msg{color:var(--sky)}}
+.msg.good{color:var(--ink)} .msg.warn{color:var(--oops-ink)}
+.note{font-size:.95rem;color:var(--oops-ink);background:var(--oops-soft);border-radius:16px;padding:12px 14px}
+
+/* Buttons */
+.btn{appearance:none;border:0;border-radius:18px;min-height:52px;padding:10px 18px;font-size:1.1rem;font-weight:600;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;background:var(--leaf-soft);color:var(--ink);
+  box-shadow:0 4px 0 var(--line);transition:transform .08s ease,box-shadow .08s ease;user-select:none;-webkit-user-select:none}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.btn:focus-visible,.icon-btn:focus-visible,.key:focus-visible,.tile:focus-visible,.chip-x:focus-visible,summary:focus-visible,.link-btn:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.btn-primary{background:var(--leaf);color:var(--leaf-ink);box-shadow:0 4px 0 var(--leaf-deep)}
+.btn-primary:active{box-shadow:0 1px 0 var(--leaf-deep)}
+.btn-sun{background:var(--sun);color:var(--sun-ink);box-shadow:0 4px 0 var(--sun-deep)}
+.btn-sun:active{box-shadow:0 1px 0 var(--sun-deep)}
+.btn-sky{background:var(--sky);color:var(--sky-ink);box-shadow:0 4px 0 var(--sky-deep)}
+.btn-sky:active{box-shadow:0 1px 0 var(--sky-deep)}
+.btn-ghost{background:var(--card);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.btn.small{min-height:48px;font-size:1rem;padding:8px 14px}
+.btn.big{min-height:64px;font-size:1.35rem;border-radius:22px}
+.btn.armed{background:var(--oops-soft);color:var(--oops-ink);box-shadow:0 4px 0 var(--oops)}
+.btn[disabled]{opacity:.55;cursor:default}
+.icon-btn{appearance:none;border:2px solid var(--line);background:var(--card);border-radius:16px;min-width:48px;min-height:48px;font-size:1.25rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 8px;box-shadow:0 3px 0 var(--line)}
+.icon-btn.armed{background:var(--oops-soft);color:var(--oops-ink);border-color:var(--oops);font-size:.95rem;font-weight:600}
+.link-btn{appearance:none;background:none;border:0;color:var(--sky-deep);font-size:1.05rem;text-decoration:underline;text-underline-offset:3px;min-height:48px;padding:0 6px;cursor:pointer;font-weight:500}
+:root[data-theme="dark"] .link-btn{color:var(--sky)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .link-btn{color:var(--sky)}}
+.text-in{font-size:18px;min-height:52px;padding:10px 14px;border-radius:16px;border:2px solid var(--line);background:var(--bg);flex:1 1 160px;min-width:0;width:100%}
+.text-in:focus,textarea:focus{outline:3px solid var(--sky);outline-offset:1px;border-color:var(--sky)}
+textarea.text-in{min-height:110px;resize:vertical;line-height:1.4;font-size:18px}
+.lbl{font-weight:600;font-size:1.05rem}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Who's playing */
+.hero{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 4px;text-align:center}
+.owl{font-size:4.2rem;line-height:1;display:inline-block;animation:bob 3s ease-in-out infinite}
+.owl.sm{font-size:2.2rem;animation:none}
+.hero h1{font-size:2.4rem;color:var(--leaf-deep)}
+:root[data-theme="dark"] .hero h1{color:var(--leaf)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hero h1{color:var(--leaf)}}
+.tag{font-size:1.25rem;color:var(--muted)}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+.player-row{display:flex;gap:8px;align-items:stretch}
+.player-btn{flex:1;justify-content:space-between;min-height:68px;font-size:1.4rem;background:var(--sun);color:var(--sun-ink);box-shadow:0 4px 0 var(--sun-deep);min-width:0}
+.player-btn:active{box-shadow:0 1px 0 var(--sun-deep)}
+.pname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pcount{font-size:1.05rem;font-weight:500;flex:none;font-variant-numeric:tabular-nums}
+.player-row .icon-btn{min-height:68px}
+.edit-wrap{flex:1;display:flex;flex-direction:column;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px}
+
+/* Home */
+.home-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.who{display:flex;align-items:center;gap:8px;min-width:0}
+.who h1{font-size:1.7rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prog-text{font-size:1.1rem;font-weight:500;font-variant-numeric:tabular-nums}
+.bar{height:16px;border-radius:99px;background:var(--leaf-soft);overflow:hidden;border:2px solid var(--line)}
+.bar-fill{height:100%;width:0;background:var(--leaf);border-radius:99px;transition:width .4s ease}
+.play-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.play-row .btn{min-height:68px}
+.photo-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.photo-row label.btn{cursor:pointer}
+.photo-prev{max-width:100%;max-height:260px;object-fit:contain;border-radius:16px;border:2px solid var(--line);align-self:center;background:var(--bg)}
+.scan-status{display:flex;align-items:center;gap:10px;font-size:1rem}
+.spinner{width:22px;height:22px;border-radius:50%;border:3px solid var(--leaf-soft);border-top-color:var(--leaf);animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:2px solid var(--line);border-radius:99px;padding:0 0 0 12px;min-height:48px;font-size:1.15rem;max-width:100%}
+.chip.done{background:var(--leaf-soft);border-color:var(--leaf)}
+.chip .cw{overflow-wrap:anywhere}
+.chip-x{appearance:none;border:0;background:transparent;min-width:44px;min-height:44px;border-radius:99px;font-size:1rem;color:var(--muted);cursor:pointer}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+.legend{font-size:.95rem;color:var(--muted)}
+details.card>summary{cursor:pointer;font-weight:600;font-size:1.2rem;min-height:40px;display:flex;align-items:center;list-style:none}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"▾";margin-left:auto;color:var(--muted)}
+details[open].card>summary::after{content:"▴"}
+.voices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.voices .btn{font-size:1rem;min-height:56px}
+.voices .btn[aria-pressed="true"]{background:var(--sky);color:var(--sky-ink);box-shadow:0 4px 0 var(--sky-deep)}
+.privacy{font-size:.9rem;color:var(--muted);text-align:center}
+
+/* Play */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;gap:8px;background:var(--bg);padding:6px 0}
+.topbar .bar{flex:1;min-width:40px}
+.pill{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 10px;border-radius:99px;font-weight:600;font-size:1.05rem;font-variant-numeric:tabular-nums;flex:none}
+.pill.star{background:var(--sun-soft);color:var(--ink)}
+.pill.fire{background:var(--oops-soft);color:var(--ink)}
+.pill.fire.cold{opacity:.45}
+.stage{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+.q-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.q-type{font-size:1.25rem;font-weight:600}
+.q-type small{display:block;font-size:.95rem;font-weight:400;color:var(--muted)}
+.hear{min-width:76px;min-height:76px;font-size:2.2rem;border-radius:24px;padding:0}
+.choices{display:flex;flex-direction:column;gap:12px}
+.choice{min-height:72px;font-size:1.8rem;letter-spacing:.04em;background:var(--card);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);overflow-wrap:anywhere}
+.choice.right{background:var(--leaf);color:var(--leaf-ink);border-color:var(--leaf-deep);box-shadow:0 4px 0 var(--leaf-deep)}
+.choice.oops{background:var(--oops-soft);color:var(--oops-ink);border-color:var(--oops)}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tile{appearance:none;min-width:44px;height:52px;padding:0 4px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:1.6rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center;color:var(--ink);box-shadow:0 3px 0 var(--line);cursor:pointer}
+.tile.slot{background:var(--bg);border-style:dashed;box-shadow:none}
+.tile.slot.filled{background:var(--sky-soft);border-style:solid;border-color:var(--sky)}
+.tile.pool{background:var(--sun-soft);border-color:var(--sun-deep);box-shadow:0 3px 0 var(--sun-deep)}
+.tile.used{visibility:hidden}
+.tile.static{cursor:default}
+.tile.answer{background:var(--oops-soft);border-color:var(--oops);color:var(--oops-ink);box-shadow:0 3px 0 var(--oops)}
+.tile.t-done{background:var(--leaf);color:var(--leaf-ink);border-color:var(--leaf-deep);box-shadow:0 3px 0 var(--leaf-deep)}
+.tile.t-next{border:3px solid var(--sky);color:var(--ink);background:var(--card);animation:pulse 1.1s ease-in-out infinite}
+.tile.t-todo{color:var(--muted);background:var(--bg)}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.blanks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;position:relative;padding:6px 0}
+.blank{min-width:34px;height:52px;border-bottom:4px solid var(--muted);font-size:1.8rem;font-weight:600;display:inline-flex;align-items:flex-end;justify-content:center;padding-bottom:2px;color:var(--ink)}
+.blank.has{border-bottom-color:var(--sky)}
+.blank.extra{border-bottom-color:var(--oops);color:var(--oops-ink)}
+.ans-input{position:absolute;inset:0;opacity:0;font-size:16px;width:100%;height:100%;border:0;background:transparent;caret-color:transparent}
+.act-row{display:grid;grid-template-columns:3fr 2fr;gap:10px}
+.act-row.solo{grid-template-columns:1fr}
+.act-row .btn{min-height:58px;padding:8px 10px}
+.info-row{display:flex;flex-wrap:wrap;gap:0 10px;align-items:center;justify-content:center;text-align:center}
+.mic{font-size:1.1rem}
+.mic.on{background:var(--oops);color:#fff;box-shadow:0 4px 0 var(--oops-deep);animation:pulse 1.2s ease-in-out infinite}
+.mic-status{font-size:.95rem;color:var(--muted);text-align:center}
+.mic-status:empty{display:none}
+.check-row{display:flex;gap:10px}
+.check-row .btn{flex:1}
+
+/* Keyboard + hands */
+.kb{display:flex;flex-direction:column;gap:6px;user-select:none;-webkit-user-select:none}
+.kb-row{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px}
+.key{grid-column:span 2;appearance:none;min-height:48px;border-radius:10px;border:1px solid var(--line);border-bottom:5px solid var(--thumb);background:var(--key);color:var(--key-ink);font-size:1.25rem;font-weight:600;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;min-width:0}
+.kb-row.r1 .key:first-child{grid-column:2 / span 2}
+.key.back{grid-column:span 2;font-size:1.15rem;border-bottom-color:var(--pinky)}
+.key.f-pinky{border-bottom-color:var(--pinky)}
+.key.f-ring{border-bottom-color:var(--ring)}
+.key.f-middle{border-bottom-color:var(--middle)}
+.key.f-pointer{border-bottom-color:var(--pointer)}
+.key:active,.key.press{transform:translateY(2px)}
+.key.hl{background:var(--sun);color:var(--sun-ink);border-color:var(--sun-deep);box-shadow:0 0 0 3px var(--sun-deep);animation:pulse 1.1s ease-in-out infinite;position:relative;z-index:1}
+.key.wrong{background:var(--oops-soft);animation:shake .3s ease}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.hands{width:100%;max-width:360px;height:auto;align-self:center;display:block}
+.hands .fg{opacity:.38;transform-box:fill-box;transform-origin:50% 100%;transition:opacity .2s}
+.hands .palm{fill:var(--palm);stroke:var(--palm-line);stroke-width:2}
+.hands .fg.f-pinky{fill:var(--pinky)} .hands .fg.f-ring{fill:var(--ring)} .hands .fg.f-middle{fill:var(--middle)} .hands .fg.f-pointer{fill:var(--pointer)} .hands .fg.f-thumb{fill:var(--thumb)}
+.hands .fg.on{opacity:1;stroke:var(--ink);stroke-width:2.5;animation:lift 1.1s ease-in-out infinite}
+.hands .hlabel{fill:var(--muted);font-size:11px;font-family:var(--font)}
+@keyframes lift{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.coach{display:flex;flex-direction:column;gap:10px}
+.coach-cap{text-align:center;font-size:1.15rem;font-weight:500;min-height:1.6em}
+.coach-cap b{font-weight:700}
+.finger-legend{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:.85rem;color:var(--muted)}
+.finger-legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+
+/* Feedback */
+.feedback{border-radius:24px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.feedback.good{background:var(--leaf-soft)}
+.feedback.oops{background:var(--oops-soft);color:var(--oops-ink)}
+.feedback .big-emoji{font-size:3rem;line-height:1}
+.feedback h2{font-size:1.7rem}
+.growth{font-size:2rem;letter-spacing:.1em}
+.gain{font-size:1.2rem;font-weight:600}
+.done-box{display:flex;flex-direction:column;gap:16px;text-align:center;align-items:stretch}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 6px}
+.stat b{display:block;font-size:2rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.95rem;color:var(--muted)}
+.done-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* Confetti */
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.cf{position:absolute;top:-48px;animation:fall 1.9s ease-in forwards}
+@keyframes fall{to{transform:translate(var(--dx,0),110vh) rotate(var(--rot,300deg))}}
+
+@media (max-width:380px){
+  body{font-size:17px}
+  .key{font-size:1.05rem;border-radius:8px}
+  .kb-row{gap:3px}
+  .tile{min-width:38px;height:48px;font-size:1.4rem}
+  .blank{min-width:28px;font-size:1.5rem}
+  .choice{font-size:1.5rem}
+  .hear{min-width:60px;min-height:60px;font-size:1.8rem}
+  .stage{gap:10px}
+  .blank{height:44px}
+  .play-row .btn{font-size:1.15rem}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .hands{height:64px;width:auto}
+  .key{min-height:40px}
+  .hero .owl{font-size:2.6rem}
+  .stage{gap:8px}
+  .hear{min-width:56px;min-height:56px;font-size:1.6rem}
+  .choice{min-height:56px}
+  .tile{height:44px}
+  .feedback{padding:10px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .cf{animation:fade 1.2s ease forwards!important;top:30%}
+  @keyframes fade{from{opacity:1}to{opacity:0}}
+}
+</style>
+<div id="fx" aria-hidden="true"></div>
+<div class="app">
+
+<section id="scr-who" class="screen" aria-labelledby="whoTitle">
+  <header class="hero">
+    <div class="owl" aria-hidden="true">🦉</div>
+    <h1 id="whoTitle">Spelling Safari</h1>
+    <p class="tag">Who's playing?</p>
+  </header>
+  <div id="playerList" class="stack"></div>
+  <div class="card">
+    <label for="newName" class="lbl">Add a player</label>
+    <div class="row">
+      <input id="newName" class="text-in" type="text" maxlength="16" placeholder="Name" autocomplete="off" autocapitalize="words" enterkeyhint="done">
+      <button id="addPlayerBtn" class="btn btn-primary" type="button">➕ Add</button>
+    </div>
+    <p id="whoMsg" class="msg" aria-live="polite"></p>
+  </div>
+  <p id="storageNote" class="note" hidden>Heads up: this browser isn't saving progress (it may be in private mode). Everything still works, but it resets when the page closes.</p>
+</section>
+
+<section id="scr-home" class="screen" hidden aria-labelledby="homeTitle">
+  <header class="home-top">
+    <div class="who"><span class="owl sm" aria-hidden="true">🦉</span><h1 id="homeTitle">Hi!</h1></div>
+    <button id="switchBtn" class="btn btn-ghost small" type="button">👥 Switch player</button>
+  </header>
+
+  <div class="card">
+    <p id="progText" class="prog-text"></p>
+    <div class="bar" role="progressbar" aria-label="Words mastered" id="progBarWrap" aria-valuemin="0" aria-valuemax="100"><div id="progBar" class="bar-fill"></div></div>
+  </div>
+
+  <div class="play-row">
+    <button id="playBtn" class="btn btn-primary big" type="button">▶️ Play!</button>
+    <button id="typeBtn" class="btn btn-sky big" type="button">⌨️ Typing practice</button>
+  </div>
+  <p id="homeMsg" class="msg" aria-live="polite"></p>
+
+  <div class="card">
+    <h2>Add this week's words</h2>
+    <div class="photo-row">
+      <label class="btn btn-sun" for="camIn">📷 Take photo</label>
+      <label class="btn btn-ghost" for="upIn">🖼️ Upload photo</label>
+    </div>
+    <input id="camIn" class="vh" type="file" accept="image/*" capture="environment" tabindex="-1">
+    <input id="upIn" class="vh" type="file" accept="image/*" tabindex="-1">
+    <img id="photoPrev" class="photo-prev" alt="The photo of the spelling list" hidden>
+    <div id="scanStatus" class="scan-status" hidden aria-live="polite"><span class="spinner" aria-hidden="true"></span><span id="scanStatusText">Reading your list…</span></div>
+    <p id="scanMsg" class="msg" aria-live="polite"></p>
+    <label for="wordText" class="lbl">Or type or paste the words</label>
+    <textarea id="wordText" class="text-in" placeholder="because, friend, school…" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea>
+    <button id="addWordsBtn" class="btn btn-primary" type="button">➕ Add words</button>
+    <p id="addMsg" class="msg" aria-live="polite"></p>
+  </div>
+
+  <div class="card">
+    <h2>Word list</h2>
+    <p class="legend">🌰 new · 🌱 growing · 🌿 almost · 🌸 mastered</p>
+    <div id="wordChips" class="chips"></div>
+    <div class="tools">
+      <button id="copyBtn" class="btn btn-ghost small" type="button">📋 Copy word list</button>
+      <button id="clearBtn" class="btn btn-ghost small" type="button">🧹 Start a new list</button>
+    </div>
+    <p id="copyMsg" class="msg" aria-live="polite"></p>
+    <textarea id="copyFallback" class="text-in" readonly hidden aria-label="Word list to copy"></textarea>
+  </div>
+
+  <details class="card" id="voiceCard">
+    <summary>🔊 Voice</summary>
+    <p class="hint">Tap a voice to hear it.</p>
+    <div id="voiceList" class="voices"></div>
+    <p id="voiceMsg" class="msg" aria-live="polite"></p>
+  </details>
+
+  <p class="privacy">🔒 Words and progress stay on this device. Only a photo you scan is sent, and only to read the words.</p>
+</section>
+
+<section id="scr-play" class="screen" hidden aria-label="Game">
+  <div class="topbar">
+    <button id="quitBtn" class="icon-btn" type="button" aria-label="Quit and go back">✕</button>
+    <div class="bar" role="progressbar" aria-label="Round progress" id="roundBarWrap" aria-valuemin="0" aria-valuemax="100"><div id="roundBar" class="bar-fill"></div></div>
+    <span class="pill star" id="starPill" aria-label="Stars">⭐ 0</span>
+    <span class="pill fire cold" id="firePill" aria-label="Streak">🔥 0</span>
+  </div>
+  <div id="stage" class="stage" aria-live="polite"></div>
+</section>
+
+<section id="scr-done" class="screen" hidden aria-label="Results">
+  <div id="doneBox" class="done-box"></div>
+</section>
+
+</div>
+<script>
+(function(){
+'use strict';
+
+/* ---------- small helpers ---------- */
+var $ = function(id){ return document.getElementById(id); };
+function h(tag, attrs){
+  var e = document.createElement(tag);
+  if (attrs) for (var k in attrs){
+    var v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.slice(0,2) === 'on' && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (var i = 2; i < arguments.length; i++) append(e, arguments[i]);
+  return e;
+}
+function append(e, c){
+  if (c == null || c === false) return;
+  if (Array.isArray(c)) { c.forEach(function(x){ append(e, x); }); return; }
+  e.append(c.nodeType ? c : document.createTextNode(String(c)));
+}
+function rand(n){ return Math.floor(Math.random() * n); }
+function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = rand(i + 1); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function pick(a){ return a[rand(a.length)]; }
+function reduceMotion(){ try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
+function uid(){ return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function clampInt(v, min, max){ v = Math.floor(Number(v)); if (!isFinite(v)) return min; return Math.max(min, Math.min(max, v)); }
+function setMsg(el, text, kind){ el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
+function plural(n, one, many){ return n + ' ' + (n === 1 ? one : (many || one + 's')); }
+
+/* ---------- word + name cleaning ---------- */
+function cleanWord(s){
+  s = String(s == null ? '' : s).toLowerCase().replace(/[‘’ʼ`]/g, "'").replace(/[‐-—]/g, '-');
+  s = s.replace(/[^a-z'\-]/g, '').replace(/^['\-]+|['\-]+$/g, '');
+  return s.slice(0, 20).replace(/['\-]+$/g, '');
+}
+function parseWordText(t){ return String(t || '').split(/[\s,;]+/).map(cleanWord).filter(Boolean); }
+function cleanName(n){ return String(n == null ? '' : n).replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16).trim(); }
+
+/* ---------- storage ---------- */
+var KEY = 'spellingSafari.v1';
+var storageOK = true;
+var store = { players: [], current: null, voice: 'us_f' };
+
+function sanitizePlayer(p){
+  if (!p || typeof p !== 'object') return null;
+  var name = cleanName(p.name); if (!name) return null;
+  var words = [], seen = {};
+  if (Array.isArray(p.words)) p.words.forEach(function(w){
+    if (!w || typeof w !== 'object') return;
+    var word = cleanWord(w.w); if (!word || seen[word]) return;
+    seen[word] = 1;
+    var streak = clampInt(w.streak, 0, 3);
+    var mastered = !!w.mastered || streak >= 3;
+    words.push({ w: word, streak: mastered ? 3 : streak, misses: clampInt(w.misses, 0, 99999), mastered: mastered });
+  });
+  return { id: (typeof p.id === 'string' && p.id) ? p.id.slice(0, 40) : uid(), name: name, words: words, stars: clampInt(p.stars, 0, 1e7) };
+}
+function load(){
+  var raw = null;
+  try { raw = window.localStorage.getItem(KEY); } catch(e){ storageOK = false; return; }
+  if (!raw) return;
+  try {
+    var d = JSON.parse(raw);
+    if (!d || typeof d !== 'object') return;
+    if (Array.isArray(d.players)){
+      var ids = {};
+      store.players = d.players.map(sanitizePlayer).filter(function(p){ if (!p) return false; if (ids[p.id]) p.id = uid(); ids[p.id] = 1; return true; });
+    }
+    if (typeof d.voice === 'string' && VOICE_OPTS.some(function(o){ return o.key === d.voice; })) store.voice = d.voice;
+    if (store.players.some(function(p){ return p.id === d.current; })) store.current = d.current;
+  } catch(e){ /* corrupted data: start fresh */ }
+}
+function save(){
+  if (!storageOK) return;
+  try { window.localStorage.setItem(KEY, JSON.stringify(store)); }
+  catch(e){ storageOK = false; $('storageNote').hidden = false; }
+}
+function cur(){ for (var i = 0; i < store.players.length; i++) if (store.players[i].id === store.current) return store.players[i]; return null; }
+function masteredCount(p){ return p.words.filter(function(w){ return w.mastered; }).length; }
+function growth(w){ return w.mastered ? '🌸' : w.streak >= 2 ? '🌿' : w.streak === 1 ? '🌱' : '🌰'; }
+
+/* ---------- two-tap confirm ---------- */
+function twoTap(btn, label, armedLabel, action){
+  var armed = false, timer = null;
+  btn.textContent = label;
+  btn.addEventListener('click', function(){
+    if (armed){ clearTimeout(timer); armed = false; btn.classList.remove('armed'); btn.textContent = label; action(); return; }
+    armed = true; btn.classList.add('armed'); btn.textContent = armedLabel;
+    timer = setTimeout(function(){ armed = false; btn.classList.remove('armed'); btn.textContent = label; }, 4000);
+  });
+}
+
+/* ---------- screens ---------- */
+var keyHandler = null;
+function show(name){
+  ['who','home','play','done'].forEach(function(s){ $('scr-' + s).hidden = (s !== name); });
+  try { window.scrollTo(0, 0); } catch(e){}
+}
+
+/* ---------- Who's playing ---------- */
+function nameTaken(n, except){ n = n.toLowerCase(); return store.players.some(function(p){ return p !== except && p.name.toLowerCase() === n; }); }
+function renderWho(){
+  keyHandler = null;
+  var list = $('playerList'); list.replaceChildren();
+  if (!store.players.length) list.append(h('p', { class: 'hint center', text: 'Add a player below to get started!' }));
+  store.players.forEach(function(p){ list.append(playerRow(p)); });
+  $('storageNote').hidden = storageOK;
+  show('who');
+}
+function playerRow(p){
+  var row = h('div', { class: 'player-row' });
+  var main = h('button', { class: 'btn player-btn', type: 'button', onclick: function(){ store.current = p.id; save(); goHome(); } },
+    h('span', { class: 'pname', text: p.name }), h('span', { class: 'pcount', text: '(' + masteredCount(p) + '/' + p.words.length + ')' }));
+  var edit = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Change name for ' + p.name, onclick: startEdit }, '✏️');
+  var del = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Delete ' + p.name });
+  twoTap(del, '🗑️', 'Tap again', function(){
+    store.players = store.players.filter(function(x){ return x !== p; });
+    if (store.current === p.id) store.current = null;
+    save(); renderWho();
+  });
+  function startEdit(){
+    var inp = h('input', { class: 'text-in', type: 'text', maxlength: '16', value: p.name, 'aria-label': 'New name for ' + p.name, autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'done' });
+    var msg = h('p', { class: 'msg', 'aria-live': 'polite' });
+    function commit(){
+      var n = cleanName(inp.value);
+      if (!n){ setMsg(msg, 'Type a name first.', 'warn'); return; }
+      if (nameTaken(n, p)){ setMsg(msg, 'Someone already has that name.', 'warn'); return; }
+      p.name = n; save(); renderWho();
+    }
+    inp.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); commit(); } else if (e.key === 'Escape'){ renderWho(); } });
+    row.replaceChildren(h('div', { class: 'edit-wrap' }, inp,
+      h('div', { class: 'row' }, h('button', { class: 'btn btn-primary small', type: 'button', onclick: commit }, '✓ Save'), h('button', { class: 'btn btn-ghost small', type: 'button', onclick: renderWho }, 'Cancel')), msg));
+    inp.focus(); try { inp.select(); } catch(e){}
+  }
+  row.append(main, edit, del);
+  return row;
+}
+function addPlayer(){
+  var inp = $('newName'), n = cleanName(inp.value), msg = $('whoMsg');
+  if (!n){ setMsg(msg, 'Type a name first (up to 16 letters).', 'warn'); inp.focus(); return; }
+  if (nameTaken(n)){ setMsg(msg, 'There is already a player called ' + n + '.', 'warn'); return; }
+  var p = { id: uid(), name: n, words: [], stars: 0 };
+  store.players.push(p); store.current = p.id; save();
+  inp.value = ''; setMsg(msg, '');
+  goHome();
+}
+
+/* ---------- Home ---------- */
+function goHome(){
+  stopAllVoice(); cancelSpeech(); clearGameTimers(); G = null; T = null; keyHandler = null;
+  var p = cur(); if (!p){ renderWho(); return; }
+  setMsg($('homeMsg'), ''); setMsg($('copyMsg'), ''); $('copyFallback').hidden = true;
+  renderHome(); show('home');
+}
+function renderHome(){
+  var p = cur(); if (!p) return;
+  $('homeTitle').textContent = 'Hi, ' + p.name + '!';
+  var m = masteredCount(p), n = p.words.length;
+  $('progText').textContent = m + ' of ' + n + ' mastered · ⭐ ' + p.stars + ' stars';
+  var pct = n ? Math.round(m / n * 100) : 0;
+  $('progBar').style.width = pct + '%'; $('progBarWrap').setAttribute('aria-valuenow', pct);
+  var box = $('wordChips'); box.replaceChildren();
+  if (!n) box.append(h('p', { class: 'hint', text: "No words yet. Add this week's list above." }));
+  p.words.forEach(function(w){
+    box.append(h('span', { class: 'chip' + (w.mastered ? ' done' : '') },
+      h('span', { 'aria-hidden': 'true', text: growth(w) }),
+      h('span', { class: 'cw', text: w.w }),
+      h('button', { class: 'chip-x', type: 'button', 'aria-label': 'Remove ' + w.w, onclick: function(){
+        p.words = p.words.filter(function(x){ return x !== w; }); save(); renderHome();
+      } }, '✕')));
+  });
+}
+function addWords(list){
+  var p = cur(); if (!p) return { added: 0, dup: 0 };
+  var have = {}; p.words.forEach(function(w){ have[w.w] = 1; });
+  var added = 0, dup = 0;
+  list.forEach(function(raw){
+    var w = cleanWord(raw); if (!w) return;
+    if (have[w]){ dup++; return; }
+    have[w] = 1; p.words.push({ w: w, streak: 0, misses: 0, mastered: false }); added++;
+  });
+  if (added) save();
+  return { added: added, dup: dup };
+}
+function onAddWords(){
+  var ta = $('wordText'), words = parseWordText(ta.value), msg = $('addMsg');
+  if (!words.length){ setMsg(msg, 'Type or paste some words first. Spaces, commas, or new lines between them all work.', 'warn'); return; }
+  var r = addWords(words);
+  ta.value = ''; $('photoPrev').hidden = true; setMsg($('scanMsg'), '');
+  var t = r.added ? 'Added ' + plural(r.added, 'word') + '!' : 'Those words are already on the list.';
+  if (r.added && r.dup) t += ' (' + plural(r.dup, 'was', 'were') + ' already there.)';
+  setMsg(msg, t, r.added ? 'good' : 'warn');
+  renderHome();
+}
+
+function copyList(){
+  var p = cur(); if (!p) return;
+  var msg = $('copyMsg'), fb = $('copyFallback');
+  if (!p.words.length){ setMsg(msg, 'There are no words to copy yet.', 'warn'); return; }
+  var text = p.words.map(function(w){ return w.w; }).join('\n');
+  function fallback(){
+    fb.value = text; fb.hidden = false; fb.focus(); try { fb.select(); fb.setSelectionRange(0, text.length); } catch(e){}
+    setMsg(msg, "Copying is blocked here, so the list is below. Press and hold it and choose Copy (or use Ctrl+C / ⌘+C).", 'warn');
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ fb.hidden = true; setMsg(msg, 'Copied ' + plural(p.words.length, 'word') + '! 📋', 'good'); }, fallback);
+    } else fallback();
+  } catch(e){ fallback(); }
+}
+
+/* ---------- Voices (speech synthesis) ---------- */
+var VOICE_OPTS = [
+  { key: 'us_f', label: '👩 Friendly woman (US)', lang: 'en-us', g: 'f' },
+  { key: 'us_m', label: '👨 Kind man (US)', lang: 'en-us', g: 'm' },
+  { key: 'gb_f', label: '🇬🇧 English woman', lang: 'en-gb', g: 'f' },
+  { key: 'gb_m', label: '🇬🇧 English man', lang: 'en-gb', g: 'm', needMale: true },
+  { key: 'au_f', label: '🇦🇺 Australian woman', lang: 'en-au', g: 'f' },
+  { key: 'au_m', label: '🇦🇺 Australian man', lang: 'en-au', g: 'm', needMale: true }
+];
+var PREF = {
+  'en-us': { f: ['samantha','ava','allison','jenny','aria','zira','susan','joelle','nicky','michelle','emma','ana','zoe','evelyn'],
+             m: ['guy','davis','christopher','eric','alex','aaron','david','andrew','brian','tom','roger','steffan','evan','nathan','tony','mark'] },
+  'en-gb': { f: ['kate','serena','libby','sonia','martha','stephanie','hazel','maisie','mia','bella','susan','emily'],
+             m: ['daniel','arthur','oliver','ryan','thomas','george','malcolm','alfie','elliot','noah','ethan'] },
+  'en-au': { f: ['karen','catherine','natasha','annette','hayley','freya','matilda','elsie','joanna','tina','kim'],
+             m: ['lee','gordon','william','duncan','darren','ken','tim','neil','jack','ryan'] }
+};
+var NOVELTY = ['albert','bad','bahh','bells','boing','bubbles','cellos','good','jester','organ','superstar','trinoids','whisper','wobble','zarvox','junior','ralph','fred','kathy','grandma','grandpa','eddy','flo','reed','rocko','sandy','shelley','pipe','hysterical','deranged'];
+var ALL_F = [], ALL_M = [];
+Object.keys(PREF).forEach(function(l){ ALL_F = ALL_F.concat(PREF[l].f); ALL_M = ALL_M.concat(PREF[l].m); });
+var hasTTS = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+var voiceCache = {};
+function normLang(l){ return String(l || '').replace(/_/g, '-').toLowerCase(); }
+function nameTokens(v){ return String(v.name || '').toLowerCase().split(/[^a-z]+/).filter(Boolean); }
+function voiceGender(v){
+  var t = nameTokens(v);
+  if (t.indexOf('female') >= 0) return 'f';
+  if (t.indexOf('male') >= 0) return 'm';
+  if (/google us english/i.test(v.name)) return 'f';
+  for (var i = 0; i < t.length; i++){ if (ALL_F.indexOf(t[i]) >= 0) return 'f'; if (ALL_M.indexOf(t[i]) >= 0) return 'm'; }
+  return '?';
+}
+function voiceScore(v, opt){
+  var t = nameTokens(v), s = 0, prefs = PREF[opt.lang][opt.g];
+  for (var i = 0; i < prefs.length; i++) if (t.indexOf(prefs[i]) >= 0){ s += 60 - i; break; }
+  var g = voiceGender(v);
+  if (g === opt.g) s += 30; else if (g !== '?') s -= 90;
+  if (t.some(function(x){ return ['natural','neural','premium','enhanced','online'].indexOf(x) >= 0; })) s += 45;
+  if (t.indexOf('compact') >= 0) s -= 40;
+  if (t.some(function(x){ return NOVELTY.indexOf(x) >= 0; })) s -= 200;
+  if (normLang(v.lang) === opt.lang) s += 10;
+  return s;
+}
+function getVoices(){ try { return hasTTS ? window.speechSynthesis.getVoices() || [] : []; } catch(e){ return []; } }
+function pickVoice(opt){
+  if (voiceCache[opt.key] !== undefined) return voiceCache[opt.key];
+  var vs = getVoices();
+  var cand = vs.filter(function(v){ return normLang(v.lang).indexOf(opt.lang) === 0; });
+  if (opt.needMale) cand = cand.filter(function(v){ return voiceGender(v) === 'm' && voiceScore(v, opt) > -100; });
+  if (!cand.length && !opt.needMale) cand = vs.filter(function(v){ return normLang(v.lang).indexOf('en') === 0; });
+  cand.sort(function(a, b){ return voiceScore(b, opt) - voiceScore(a, opt); });
+  var best = cand[0] || null;
+  if (vs.length) voiceCache[opt.key] = best;   // only cache once voices have loaded
+  return best;
+}
+function availableVoiceOpts(){ return VOICE_OPTS.filter(function(o){ return !o.needMale || pickVoice(o); }); }
+function currentVoiceOpt(){
+  var av = availableVoiceOpts();
+  for (var i = 0; i < av.length; i++) if (av[i].key === store.voice) return av[i];
+  return VOICE_OPTS[0];
+}
+function renderVoices(){
+  var box = $('voiceList'); if (!box) return;
+  box.replaceChildren();
+  if (!hasTTS){ setMsg($('voiceMsg'), "This browser can't read words aloud, so the game will show words on screen instead.", 'warn'); return; }
+  var curOpt = currentVoiceOpt();
+  availableVoiceOpts().forEach(function(o){
+    box.append(h('button', { class: 'btn btn-ghost', type: 'button', 'aria-pressed': o.key === curOpt.key ? 'true' : 'false', onclick: function(){
+      store.voice = o.key; save(); renderVoices();
+      speak("Hi! I'm your spelling buddy. Let's spell friend.");
+      var v = pickVoice(o);
+      setMsg($('voiceMsg'), v ? 'Using: ' + v.name : 'Using the default voice on this device.');
+    } }, o.label));
+  });
+}
+function onVoicesChanged(){ voiceCache = {}; renderVoices(); }
+if (hasTTS){
+  try { window.speechSynthesis.addEventListener('voiceschanged', onVoicesChanged); } catch(e){ try { window.speechSynthesis.onvoiceschanged = onVoicesChanged; } catch(e2){} }
+}
+
+var ttsUnlocked = false;
+function unlockTTS(){
+  if (ttsUnlocked || !hasTTS) return;
+  ttsUnlocked = true;
+  try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); } catch(e){}
+}
+['touchend','click','keydown'].forEach(function(ev){ document.addEventListener(ev, unlockTTS, true); });
+
+var speakToken = 0;
+function cancelSpeech(){ speakToken++; try { if (hasTTS) window.speechSynthesis.cancel(); } catch(e){} }
+function speak(text){
+  return new Promise(function(resolve){
+    if (!hasTTS || !text){ resolve(); return; }
+    var my = ++speakToken, done = false, timer = null;
+    function fin(){ if (done) return; done = true; clearTimeout(timer); resolve(); }
+    try {
+      var u = new SpeechSynthesisUtterance(text);
+      var v = pickVoice(currentVoiceOpt());
+      if (v){ u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+      u.rate = 0.85; u.pitch = 1.05; u.volume = 1;
+      u.onend = fin; u.onerror = fin;
+      window.__ssLastUtterance = u;   // keeps Chrome from dropping onend
+      var ss = window.speechSynthesis;
+      timer = setTimeout(fin, 2500 + text.length * 130);
+      var go = function(){ if (my !== speakToken){ fin(); return; } try { ss.resume(); } catch(e){} ss.speak(u); };
+      if (ss.speaking || ss.pending){ ss.cancel(); setTimeout(go, 80); } else go();
+    } catch(e){ fin(); }
+  });
+}
+function spellOut(w){ return w.toUpperCase().split('').map(function(c){ return c === "'" ? 'apostrophe' : c === '-' ? 'dash' : c; }).join(', '); }
+var CHEERS = ['Great job!', 'You got it!', 'Awesome spelling!', 'Way to go!', 'Super!', 'Fantastic!', "You're a spelling star!", 'Hooray!', 'Nailed it!'];
+
+/* ---------- Claude capabilities (artifact viewer only) ---------- */
+function useCap(name){
+  try {
+    if (window.claude && typeof window.claude.use === 'function') return Promise.resolve(window.claude.use(name)).catch(function(){ return null; });
+  } catch(e){}
+  return Promise.resolve(null);
+}
+var samplePromise = useCap('sample');
+var dict = null, dictDead = false, dictState = 'idle', dictFinal = '', dictPartial = '', dictIgnoreUntil = Infinity;
+useCap('dictation').then(function(d){
+  if (!d) return;
+  dict = d;
+  try {
+    d.onPartial(function(e){ dictPartial = (e && e.text) || ''; dictUpdate(); });
+    d.onFinal(function(e){ var t = (e && e.text) || ''; if (Date.now() >= dictIgnoreUntil) dictFinal += ' ' + t; dictPartial = ''; dictUpdate(); });
+    d.onState(function(e){
+      dictState = e.state;
+      if (e.state === 'listening'){ setMicUI('on'); }
+      else if (e.state === 'starting'){ setMicUI('starting'); }
+      else if (e.state === 'idle'){
+        setMicUI('off');
+        if (e.reason === 'not_granted' || e.reason === 'unavailable'){ dictDead = true; voiceUnavailable('blocked'); }
+        else if (e.reason === 'rate_limited' || e.reason === 'upstream_error'){ micStatus('The microphone had a hiccup. Tap 🎤 to try again, or use the keyboard.'); }
+      }
+    });
+  } catch(e){ dict = null; }
+});
+
+/* ---------- Speech recognition ---------- */
+var SRClass = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+var srBlocked = false, micArmed = false, voiceOff = false;
+var rec = null, listenWanted = false, carry = '', lastLetters = '', pauseTimer = null, restarts = 0;
+function voiceSupported(){ return !voiceOff && ((dict && !dictDead) || (SRClass && !srBlocked)); }
+
+var LW = {};
+function addL(l, ws){ ws.split(' ').forEach(function(w){ LW[w] = l; }); }
+addL('a','a ay eh ae'); addL('b','b be bee bea bi'); addL('c','c see sea cee si'); addL('d','d dee de');
+addL('e','e ee'); addL('f','f ef eff'); addL('g','g gee ji jee'); addL('h','h aitch haitch age ache');
+addL('i','i eye aye ai'); addL('j','j jay jae'); addL('k','k kay cay kaye'); addL('l','l el ell elle');
+addL('m','m em emm'); addL('n','n en enn'); addL('o','o oh owe ow'); addL('p','p pee pea pe');
+addL('q','q queue cue kew que kyu'); addL('r','r are ar arr our'); addL('s','s es ess'); addL('t','t tee tea ti');
+addL('u','u you yu ewe yoo'); addL('v','v vee ve vi'); addL('w','w doubleu doubleyou dubya'); addL('x','x ex');
+addL('y','y why wye wy'); addL('z','z zee zed'); addL("'",'apostrophe'); addL('-','hyphen dash');
+
+function lettersFrom(t){
+  var raw = String(t || '').replace(/[.,!?;:"()]/g, ' ').replace(/-/g, ' ').split(/\s+/).filter(Boolean);
+  var out = '';
+  for (var i = 0; i < raw.length; i++){
+    var orig = raw[i].replace(/['’]s$/i, '').replace(/['’]/g, '');
+    var tok = orig.toLowerCase();
+    if (!tok) continue;
+    if (tok === 'double' || tok === 'dub'){
+      var nx = (raw[i + 1] || '').toLowerCase().replace(/['’]/g, '');
+      if (nx === 'u' || nx === 'you' || nx === 'yu' || nx === 'ewe' || nx === 'yoo'){ out += 'w'; i++; continue; }
+      if (LW[nx] && /^[a-z]$/.test(LW[nx])){ out += LW[nx] + LW[nx]; i++; continue; }
+      continue;
+    }
+    if (LW[tok] !== undefined){ out += LW[tok]; continue; }
+    if (/^[A-Z]{2,8}$/.test(orig)){ out += tok; continue; }   // engines sometimes write spelled letters as "CAT"
+  }
+  return out;
+}
+function voiceTranscript(t){
+  var S = G && G.spell; if (!S || G.answered) return;
+  var letters = (carry + lettersFrom(t));
+  lastLetters = letters;
+  S.setAnswer(letters.slice(0, S.word.length + 3), true);
+  clearTimeout(pauseTimer);
+  if (letters.length >= S.word.length){
+    var qid = G.qid;
+    pauseTimer = setTimeout(function(){ if (G && G.qid === qid && G.spell && !G.answered) G.spell.check(); }, 1000);
+  }
+}
+function dictUpdate(){
+  if (Date.now() < dictIgnoreUntil) return;
+  if (!G || !G.spell || G.answered) return;
+  voiceTranscript(dictFinal + ' ' + dictPartial);
+}
+function nativeStart(){
+  if (!SRClass || srBlocked || voiceOff) return false;
+  if (!G || !G.spell || G.answered) return false;
+  try {
+    if (rec){ rec.onend = null; try { rec.abort(); } catch(e){} }
+    var r = new SRClass();
+    r.lang = 'en-US'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+    rec = r; listenWanted = true;
+    r.onresult = function(ev){
+      if (r !== rec) return;
+      var t = '';
+      for (var i = 0; i < ev.results.length; i++) t += ' ' + ev.results[i][0].transcript;
+      voiceTranscript(t);
+    };
+    r.onerror = function(ev){
+      if (r !== rec) return;
+      var err = ev && ev.error;
+      if (err === 'not-allowed' || err === 'service-not-allowed'){ srBlocked = true; listenWanted = false; voiceUnavailable(dict && !dictDead ? 'try-dict' : 'blocked'); }
+      else if (err === 'audio-capture'){ srBlocked = true; listenWanted = false; voiceUnavailable('nomic'); }
+      else if (err === 'network'){ listenWanted = false; voiceUnavailable('network'); }
+      else if (err === 'language-not-supported'){ srBlocked = true; listenWanted = false; voiceUnavailable('blocked'); }
+    };
+    r.onend = function(){
+      if (r !== rec) return;
+      carry = lastLetters;
+      if (listenWanted && restarts < 6 && G && G.spell && !G.answered){
+        restarts++;
+        rec = null; nativeStart();
+      } else { rec = null; setMicUI('off'); if (G && G.spell && !G.answered && !voiceOff) micStatus('Tap 🎤 to say the letters again.'); }
+    };
+    r.start();
+    setMicUI('on');
+    micStatus('Listening… say each letter, like “C… A… T”.');
+    return true;
+  } catch(e){ rec = null; listenWanted = false; return false; }
+}
+function pauseVoice(){
+  clearTimeout(pauseTimer);
+  dictIgnoreUntil = Infinity;
+  if (G && G.spell) carry = lastLetters;
+  if (rec){ listenWanted = false; var r = rec; rec = null; r.onend = null; try { r.abort(); } catch(e){} setMicUI('off'); carry = lastLetters; return true; }
+  return false;
+}
+function resumeVoice(){
+  if (!G || !G.spell || G.answered || voiceOff || !micArmed) return;
+  if (dict && !dictDead && dictState !== 'idle'){
+    dictIgnoreUntil = Date.now() + 350; dictFinal = ''; dictPartial = '';
+    micStatus('Listening… say each letter, like “C… A… T”.'); setMicUI('on');
+    return;
+  }
+  if (dict && !dictDead){ micStatus('Tap 🎤 and say the letters.'); return; }
+  restarts = 0; nativeStart();
+}
+function stopNative(){
+  clearTimeout(pauseTimer); listenWanted = false;
+  if (rec){ var r = rec; rec = null; r.onend = null; try { r.stop(); } catch(e){} }
+  setMicUI('off');
+}
+function stopAllVoice(){
+  stopNative(); carry = ''; lastLetters = ''; dictIgnoreUntil = Infinity;
+  if (dict && dictState !== 'idle'){ try { dict.stop().catch(function(){}); } catch(e){} }
+}
+function micTap(){
+  if (!G || !G.spell || G.answered) return;
+  micArmed = true;
+  var on = !!rec || (dict && !dictDead && dictState !== 'idle' && Date.now() >= dictIgnoreUntil);
+  if (on){ // toggle off
+    if (rec){ stopNative(); carry = lastLetters; }
+    else { dictIgnoreUntil = Infinity; setMicUI('off'); }
+    micStatus('Paused. Tap 🎤 to keep going, or use the keyboard.');
+    return;
+  }
+  if (dict && !dictDead){
+    // must be called straight from the tap
+    var p;
+    try { p = dict.start(); } catch(e){ p = Promise.reject({ code: 'upstream_error' }); }
+    carry = G.spell.answer || ''; lastLetters = carry; dictFinal = ''; dictPartial = ''; dictIgnoreUntil = Date.now() + 150;
+    micStatus('Getting the microphone ready…');
+    Promise.resolve(p).then(function(){ dictIgnoreUntil = Date.now(); if (G && G.spell) micStatus('Listening… say each letter, like “C… A… T”.'); setMicUI('on'); }, function(e){
+      var c = e && e.code;
+      if (c === 'not_granted' || c === 'unavailable'){ dictDead = true; if (!nativeStart()) voiceUnavailable('blocked'); }
+      else if (c === 'dismissed'){ micStatus('Tap 🎤 when you are ready.'); }
+      else if (c === 'stopped'){ micStatus('Tap 🎤 to try again.'); }
+      else micStatus('The microphone is busy right now. Try again in a moment, or use the keyboard.');
+    });
+    return;
+  }
+  carry = G.spell.answer || ''; lastLetters = carry; restarts = 0;
+  if (!nativeStart()) voiceUnavailable(SRClass ? 'blocked' : 'missing');
+}
+function voiceUnavailable(reason){
+  if (reason === 'try-dict'){ micStatus('Tap 🎤 again to turn on the microphone.'); setMicUI('off'); return; }
+  voiceOff = true; stopNative();
+  var t = reason === 'nomic' ? "I can't find a microphone, so let's use the keyboard! ⌨️"
+        : reason === 'network' ? "Listening needs the internet right now, so let's use the keyboard! ⌨️"
+        : reason === 'missing' ? "This browser can't listen for letters, so let's use the keyboard! ⌨️"
+        : "The microphone isn't turned on for this page, so let's use the keyboard! ⌨️";
+  if (G && G.spell) G.spell.voiceGone(t);
+}
+function setMicUI(state){
+  var b = G && G.spell && G.spell.micBtn; if (!b) return;
+  b.classList.toggle('on', state === 'on');
+  b.textContent = state === 'on' ? '🎤 Listening…' : state === 'starting' ? '🎤 Starting…' : '🎤 Say the letters';
+  b.setAttribute('aria-pressed', state === 'on' ? 'true' : 'false');
+}
+function micStatus(t){ var s = G && G.spell && G.spell.statusEl; if (s) s.textContent = t || ''; }
+
+/* ---------- keyboard + hands ---------- */
+var FMAP = { L5: "qaz", L4: "wsx", L3: "edc", L2: "rfvtgb", R2: "yhnujm", R3: "ik", R4: "ol", R5: "p'-" };
+var FINFO = {
+  L5: { hand: 'left', name: 'pinky', cls: 'pinky' }, L4: { hand: 'left', name: 'ring', cls: 'ring' }, L3: { hand: 'left', name: 'middle', cls: 'middle' }, L2: { hand: 'left', name: 'pointer', cls: 'pointer' }, L1: { hand: 'left', name: 'thumb', cls: 'thumb' },
+  R1: { hand: 'right', name: 'thumb', cls: 'thumb' }, R2: { hand: 'right', name: 'pointer', cls: 'pointer' }, R3: { hand: 'right', name: 'middle', cls: 'middle' }, R4: { hand: 'right', name: 'ring', cls: 'ring' }, R5: { hand: 'right', name: 'pinky', cls: 'pinky' }
+};
+var FINGER_OF = {};
+Object.keys(FMAP).forEach(function(f){ FMAP[f].split('').forEach(function(c){ FINGER_OF[c] = f; }); });
+var ROWS = ['qwertyuiop', 'asdfghjkl', "zxcvbnm'-"];
+function keyName(c){ return c === "'" ? 'apostrophe' : c === '-' ? 'dash' : c; }
+
+function makeKeyboard(onKey){
+  var keys = {};
+  var el = h('div', { class: 'kb', role: 'group', 'aria-label': 'Letter keyboard' });
+  ROWS.forEach(function(r, ri){
+    var row = h('div', { class: 'kb-row r' + ri });
+    r.split('').forEach(function(c){
+      var b = h('button', { class: 'key f-' + FINFO[FINGER_OF[c]].cls, type: 'button', 'data-k': c, 'aria-label': keyName(c) }, c);
+      keys[c] = b; row.append(b);
+    });
+    if (ri === 2) row.append(h('button', { class: 'key back', type: 'button', 'data-k': 'back', 'aria-label': 'Backspace' }, '⌫'));
+    el.append(row);
+  });
+  el.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.key') : null;
+    if (!b || !el.contains(b)) return;
+    onKey(b.getAttribute('data-k'), true);
+  });
+  return {
+    el: el,
+    highlight: function(c){ Object.keys(keys).forEach(function(k){ keys[k].classList.toggle('hl', k === c); }); },
+    flash: function(c){ var b = keys[c]; if (!b) return; b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong'); setTimeout(function(){ b.classList.remove('wrong'); }, 450); },
+    press: function(c){ var b = keys[c]; if (!b) return; b.classList.add('press'); setTimeout(function(){ b.classList.remove('press'); }, 120); }
+  };
+}
+
+var SVGNS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs){ var e = document.createElementNS(SVGNS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+function makeHands(){
+  var svg = svgEl('svg', { viewBox: '0 0 320 118', class: 'hands', role: 'img', 'aria-label': 'Your two hands. The finger to use lights up.' });
+  var fingers = {};
+  function hand(ids, mirror){
+    var g = svgEl('g', mirror ? { transform: 'translate(320 0) scale(-1 1)' } : {});
+    // ids: [pinky, ring, middle, pointer, thumb]
+    var spec = [[46, 32], [63, 42], [80, 47], [97, 42]];
+    spec.forEach(function(s, i){
+      var r = svgEl('rect', { x: s[0] - 7.5, y: 64 - s[1], width: 15, height: s[1] + 12, rx: 7.5, class: 'fg f-' + FINFO[ids[i]].cls });
+      fingers[ids[i]] = r; g.append(r);
+    });
+    var th = svgEl('rect', { x: 109, y: 62, width: 15, height: 34, rx: 7.5, transform: 'rotate(38 116 96)', class: 'fg f-thumb' });
+    fingers[ids[4]] = th; g.append(th);
+    g.append(svgEl('rect', { x: 36, y: 60, width: 76, height: 48, rx: 22, class: 'palm' }));
+    return g;
+  }
+  svg.append(hand(['L5','L4','L3','L2','L1'], false), hand(['R5','R4','R3','R2','R1'], true));
+  var tl = svgEl('text', { x: 74, y: 116, 'text-anchor': 'middle', class: 'hlabel' }); tl.textContent = 'left hand';
+  var tr = svgEl('text', { x: 246, y: 116, 'text-anchor': 'middle', class: 'hlabel' }); tr.textContent = 'right hand';
+  svg.append(tl, tr);
+  return {
+    el: svg,
+    highlight: function(fid){ Object.keys(fingers).forEach(function(k){ fingers[k].classList.toggle('on', k === fid); }); }
+  };
+}
+function fingerLegend(){
+  return h('div', { class: 'finger-legend', 'aria-hidden': 'true' },
+    h('span', { style: '--c:var(--pinky)' }, 'pinky'), h('span', { style: '--c:var(--ring)' }, 'ring'),
+    h('span', { style: '--c:var(--middle)' }, 'middle'), h('span', { style: '--c:var(--pointer)' }, 'pointer'));
+}
+
+/* Typing Coach: only the correct next key is accepted. */
+function makeCoach(word, onDone){
+  var i = 0, finished = false;
+  var wrap = h('div', { class: 'coach' });
+  var tiles = h('div', { class: 'tiles', 'aria-label': 'Word to type: ' + word });
+  var cap = h('p', { class: 'coach-cap', 'aria-live': 'polite' });
+  var hands = makeHands();
+  var kb = makeKeyboard(handle);
+  wrap.append(tiles, cap, hands.el, kb.el, fingerLegend());
+  function render(){
+    tiles.replaceChildren();
+    word.split('').forEach(function(c, j){
+      tiles.append(h('span', { class: 'tile static ' + (j < i ? 't-done' : j === i ? 't-next' : 't-todo'), 'aria-hidden': 'true' }, c));
+    });
+    if (i < word.length){
+      var c = word[i], f = FINFO[FINGER_OF[c]];
+      var label = c === "'" ? "' (apostrophe)" : c === '-' ? '- (dash)' : c.toUpperCase();
+      cap.replaceChildren('Press ', h('b', null, label), ' with your ' + f.hand + ' ' + f.name + ' finger.');
+      kb.highlight(c); hands.highlight(FINGER_OF[c]);
+    } else {
+      cap.textContent = 'You typed it! 🎉'; kb.highlight(null); hands.highlight(null);
+    }
+  }
+  function handle(k){
+    if (finished) return true;
+    if (k === 'back' || k === 'enter') return true;
+    if (k === word[i]){
+      kb.press(k); i++;
+      render();
+      if (i >= word.length){ finished = true; confetti(14); speak(word); gameTimer(onDone, 1200); }
+    } else kb.flash(k);
+    return true;
+  }
+  render();
+  return { el: wrap, handle: handle };
+}
+
+/* ---------- confetti ---------- */
+function confetti(n){
+  var layer = $('fx'); if (!layer) return;
+  var em = ['🎉','⭐','🌸','🎊','✨','🌟','🦉','🍃'];
+  var count = reduceMotion() ? 5 : (n || 22);
+  for (var i = 0; i < count; i++){
+    var s = h('span', { class: 'cf' }, pick(em));
+    s.style.left = (rand(92) + 2) + '%';
+    s.style.fontSize = (20 + rand(20)) + 'px';
+    s.style.animationDelay = (Math.random() * 0.35).toFixed(2) + 's';
+    s.style.setProperty('--dx', (rand(140) - 70) + 'px');
+    s.style.setProperty('--rot', (rand(500) - 250) + 'deg');
+    layer.append(s);
+    (function(node){ setTimeout(function(){ node.remove(); }, 2500); })(s);
+  }
+}
+
+/* ---------- misspellings ---------- */
+var VOWELS = 'aeiou';
+function misspellings(w){
+  var out = {}, L = w.length, i;
+  function add(s){ if (s && s !== w && /^[a-z](?:[a-z'\-]*[a-z])?$/.test(s) && !/['\-]{2}/.test(s) && s.length <= 22) out[s] = 1; }
+  for (i = 0; i < L - 1; i++) if (w[i] !== w[i + 1]) add(w.slice(0, i) + w[i + 1] + w[i] + w.slice(i + 2));
+  if (L > 2) for (i = 0; i < L; i++) add(w.slice(0, i) + w.slice(i + 1));
+  for (i = 0; i < L; i++) if (/[a-z]/.test(w[i]) && w[i] !== w[i + 1] && w[i] !== w[i - 1]) add(w.slice(0, i + 1) + w[i] + w.slice(i + 1));
+  for (i = 0; i < L; i++) if (VOWELS.indexOf(w[i]) >= 0) VOWELS.split('').forEach(function(v){ if (v !== w[i]) add(w.slice(0, i) + v + w.slice(i + 1)); });
+  var list = Object.keys(out);
+  // prefer believable ones: not starting with a changed first letter when possible
+  var keepFirst = list.filter(function(s){ return s[0] === w[0]; });
+  if (keepFirst.length >= 2) list = keepFirst;
+  var pickd = shuffle(list).slice(0, 2);
+  var extras = ['e','s','h','r'];
+  while (pickd.length < 2){ var e = w + extras[pickd.length + rand(2)]; if (pickd.indexOf(e) < 0 && e !== w) pickd.push(e); }
+  return pickd;
+}
+
+/* ---------- game ---------- */
+var MAX_TURNS = 16;
+var G = null, T = null;
+function gameTimer(fn, ms){ var g = G, t = T; var id = setTimeout(function(){ if (g === G && t === T) fn(); }, ms); gameTimers.push(id); return id; }
+var gameTimers = [];
+function clearGameTimers(){ gameTimers.forEach(clearTimeout); gameTimers = []; clearTimeout(pauseTimer); }
+
+function startRound(){
+  var p = cur(); if (!p) return;
+  if (!p.words.length){ setMsg($('homeMsg'), 'Add some words first! ✏️ Take a photo of the list or type the words below.', 'warn'); return; }
+  var pool = p.words.filter(function(w){ return !w.mastered; });
+  if (!pool.length){ showAllMastered(); return; }
+  var picked = shuffle(pool).sort(function(a, b){ return b.misses - a.misses; }).slice(0, 8);
+  G = { player: p, queue: picked.slice(), words: picked, turn: 0, right: 0, oops: 0, stars: 0, streak: 0, missed: [], cur: null, qid: 0, answered: false, spell: null };
+  T = null;
+  show('play'); nextQuestion();
+}
+function remainingNeed(){ return G.words.reduce(function(s, w){ return s + (w.mastered ? 0 : 3 - w.streak); }, 0); }
+function updateTopBar(){
+  var p = cur(); if (!p) return;
+  var pct;
+  if (G){ var total = Math.min(MAX_TURNS, G.turn + remainingNeed()); pct = total ? Math.round(G.turn / total * 100) : 100; }
+  else if (T){ pct = Math.round(T.i / T.list.length * 100); }
+  else pct = 0;
+  $('roundBar').style.width = pct + '%'; $('roundBarWrap').setAttribute('aria-valuenow', pct);
+  $('starPill').textContent = '⭐ ' + p.stars;
+  var st = G ? G.streak : 0;
+  var fp = $('firePill'); fp.textContent = '🔥 ' + st; fp.classList.toggle('cold', st < 3); fp.hidden = !G;
+}
+function reinsert(w, idx){ G.queue.splice(Math.min(idx, G.queue.length), 0, w); }
+function qHead(title, sub, word){
+  var hear = h('button', { class: 'btn btn-sun hear', type: 'button', 'aria-label': 'Hear the word again' }, '🔊');
+  hear.addEventListener('click', function(){ sayWord(word, true); });
+  return h('div', { class: 'q-head' }, h('p', { class: 'q-type' }, title, h('small', null, sub)), hear);
+}
+function sayWord(word, again){
+  if (!G) return Promise.resolve();
+  var qid = G.qid;
+  var wasOn = pauseVoice();
+  if (!hasTTS){
+    // No voice on this device: flash the word on screen instead.
+    var flash = h('p', { class: 'msg warn center' }, '🔇 This device can’t speak. Your word is: ', h('b', null, word));
+    $('stage').prepend(flash);
+    setTimeout(function(){ flash.remove(); }, 2500);
+    return Promise.resolve();
+  }
+  return speak(word).then(function(){ if (G && G.qid === qid && !G.answered) resumeVoice(); });
+}
+
+function nextQuestion(){
+  if (!G) return;
+  clearGameTimers(); stopNative(); carry = ''; lastLetters = '';
+  if (!G.queue.length || G.turn >= MAX_TURNS){ endRound(); return; }
+  var w = G.queue.shift();
+  G.cur = w; G.qid++; G.answered = false; G.spell = null; keyHandler = null;
+  updateTopBar();
+  var stage = $('stage'); stage.replaceChildren();
+  if (w.streak <= 0) renderPick(stage, w);
+  else if (w.streak === 1) renderTiles(stage, w);
+  else renderSpell(stage, w);
+  try { window.scrollTo(0, 0); } catch(e){}
+  sayWord(w.w, false);
+}
+
+function renderPick(stage, w){
+  stage.append(qHead('Pick the right spelling', 'Listen, then tap the right one.', w.w));
+  var opts = shuffle([w.w].concat(misspellings(w.w)));
+  var box = h('div', { class: 'choices' });
+  opts.forEach(function(o){
+    var b = h('button', { class: 'btn choice', type: 'button' }, o);
+    b.addEventListener('click', function(){
+      if (G.answered) return;
+      var ok = o === w.w;
+      b.classList.add(ok ? 'right' : 'oops');
+      answer(ok);
+    });
+    box.append(b);
+  });
+  stage.append(box);
+}
+
+function renderTiles(stage, w){
+  stage.append(qHead('Letter tiles', 'Tap the letters in the right order.', w.w));
+  var letters = w.w.split('');
+  var order = shuffle(letters.map(function(_, i){ return i; }));
+  var allSame = letters.every(function(c){ return c === letters[0]; });
+  var guard = 0;
+  while (!allSame && order.map(function(i){ return letters[i]; }).join('') === w.w && guard++ < 50) order = shuffle(order);
+  var placed = [];
+  var slots = h('div', { class: 'tiles', 'aria-label': 'Your answer' });
+  var pool = h('div', { class: 'tiles', 'aria-label': 'Letters to use' });
+  var restart = h('button', { class: 'btn btn-ghost small', type: 'button' }, '↺ Start over');
+  restart.addEventListener('click', function(){ if (G.answered) return; placed = []; render(); });
+  function render(){
+    slots.replaceChildren(); pool.replaceChildren();
+    for (var s = 0; s < letters.length; s++){
+      (function(s){
+        var ti = placed[s];
+        var b = h('button', { class: 'tile slot' + (ti != null ? ' filled' : ''), type: 'button', 'aria-label': ti != null ? 'Remove ' + keyName(letters[ti]) : 'Empty space ' + (s + 1) }, ti != null ? letters[ti] : '');
+        b.addEventListener('click', function(){ if (G.answered || ti == null) return; placed.splice(s, 1); render(); });
+        slots.append(b);
+      })(s);
+    }
+    order.forEach(function(ti){
+      var used = placed.indexOf(ti) >= 0;
+      var b = h('button', { class: 'tile pool' + (used ? ' used' : ''), type: 'button', 'aria-label': 'Letter ' + keyName(letters[ti]), 'aria-hidden': used ? 'true' : null, tabindex: used ? '-1' : null }, letters[ti]);
+      b.addEventListener('click', function(){ place(ti); });
+      pool.append(b);
+    });
+  }
+  function place(ti){
+    if (G.answered || placed.indexOf(ti) >= 0 || placed.length >= letters.length) return;
+    placed.push(ti); render();
+    if (placed.length === letters.length){
+      var guess = placed.map(function(i){ return letters[i]; }).join('');
+      var qid = G.qid;
+      gameTimer(function(){ if (G.qid === qid && !G.answered) answer(guess === w.w); }, 350);
+    }
+  }
+  keyHandler = function(k){
+    if (G.answered) return true;
+    if (k === 'back'){ placed.pop(); render(); return true; }
+    if (k === 'enter') return false;
+    for (var j = 0; j < order.length; j++){ var ti = order[j]; if (letters[ti] === k && placed.indexOf(ti) < 0){ place(ti); return true; } }
+    return true;
+  };
+  render();
+  stage.append(slots, pool, h('div', { class: 'row', style: 'justify-content:center' }, restart));
+}
+
+function renderSpell(stage, w){
+  var word = w.w;
+  stage.append(qHead('Hear it, then spell it', plural(word.length, 'letter') + '. Say or type the letters.', word));
+  var blanks = h('div', { class: 'blanks' });
+  var input = h('input', { id: 'ansInput', class: 'ans-input', type: 'text', inputmode: 'none', autocomplete: 'off', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'Your spelling' });
+  var micBtn = h('button', { class: 'btn btn-sun mic', type: 'button', 'aria-pressed': 'false' }, '🎤 Say the letters');
+  var typeLink = h('button', { class: 'link-btn', type: 'button' }, '⌨️ Type instead');
+  var status = h('p', { class: 'mic-status', 'aria-live': 'polite' });
+  var checkBtn = h('button', { class: 'btn btn-primary', type: 'button', disabled: true }, 'Check ✓');
+  var micRow = h('div', { class: 'act-row' }, micBtn, checkBtn);
+  var infoRow = h('div', { class: 'info-row' }, status, typeLink);
+  var kb = makeKeyboard(function(k){ return onKey(k, true); });
+  var S = { word: word, answer: '', micBtn: micBtn, statusEl: status };
+  G.spell = S;
+  function renderBlanks(){
+    blanks.replaceChildren();
+    var n = Math.max(word.length, S.answer.length);
+    for (var i = 0; i < n; i++){
+      var c = S.answer[i] || '';
+      blanks.append(h('span', { class: 'blank' + (c ? ' has' : '') + (i >= word.length ? ' extra' : ''), 'aria-hidden': 'true' }, c || '_'));
+    }
+    blanks.append(input);
+    input.value = S.answer;
+    checkBtn.disabled = !S.answer.length;
+  }
+  S.setAnswer = function(a){ S.answer = a; renderBlanks(); };
+  S.check = function(){ if (G.answered || !S.answer) return; stopNative(); dictIgnoreUntil = Infinity; answer(S.answer === word); };
+  S.voiceGone = function(t){ micBtn.hidden = true; typeLink.hidden = true; micRow.classList.add('solo'); status.textContent = t; };
+  function onKey(k, fromTap){
+    if (G.answered) return true;
+    if (fromTap && (rec || (dict && dictState !== 'idle' && Date.now() >= dictIgnoreUntil))){ // tapping keys pauses listening
+      if (rec){ stopNative(); } dictIgnoreUntil = Infinity; setMicUI('off');
+      status.textContent = 'Typing now. Tap 🎤 to say letters again.';
+    }
+    if (k === 'enter'){ S.check(); return true; }
+    if (k === 'back'){ S.setAnswer(S.answer.slice(0, -1)); carry = S.answer; lastLetters = carry; return true; }
+    if (S.answer.length >= word.length + 3) return true;
+    kb.press(k); S.setAnswer(S.answer + k); carry = S.answer; lastLetters = carry;
+    return true;
+  }
+  keyHandler = function(k){ return onKey(k, true); };
+  input.addEventListener('input', function(){ var v = cleanWord(input.value).slice(0, word.length + 3); if (v !== S.answer){ S.setAnswer(v); carry = v; lastLetters = v; } });
+  micBtn.addEventListener('click', micTap);
+  typeLink.addEventListener('click', function(){
+    voiceOff = true; stopAllVoice();
+    micBtn.hidden = true; typeLink.hidden = true; micRow.classList.add('solo');
+    status.textContent = 'Okay! Tap the letters on the keyboard. ⌨️';
+  });
+  checkBtn.addEventListener('click', S.check);
+  renderBlanks();
+  if (!voiceSupported()){
+    micBtn.hidden = true; typeLink.hidden = true; micRow.classList.add('solo');
+    status.textContent = voiceOff ? 'Tap the letters on the keyboard. ⌨️' : "Let's use the keyboard to spell it! ⌨️";
+  } else if (!micArmed) status.textContent = 'Tap 🎤 and say each letter, or use the keyboard.';
+  stage.append(blanks, micRow, infoRow, kb.el);
+}
+
+function answer(ok){
+  if (!G || G.answered) return;
+  var w = G.cur, p = G.player;
+  G.answered = true; G.turn++; keyHandler = null;
+  clearTimeout(pauseTimer); stopNative(); dictIgnoreUntil = Infinity;
+  if (ok){
+    var before = growth(w);
+    w.streak++; G.streak++; G.right++;
+    var gain = G.streak >= 3 ? 2 : 1;
+    p.stars += gain; G.stars += gain;
+    if (w.streak >= 3){ w.streak = 3; w.mastered = true; } else reinsert(w, 2);
+    save(); updateTopBar();
+    showCorrect(w, before, gain);
+  } else {
+    w.streak = 0; w.misses++; G.streak = 0; G.oops++;
+    if (G.missed.indexOf(w) < 0) G.missed.push(w);
+    reinsert(w, 1);
+    save(); updateTopBar();
+    gameTimer(function(){ showOops(w); }, 450);
+  }
+}
+function showCorrect(w, before, gain){
+  confetti();
+  var cheer = pick(CHEERS);
+  var stage = $('stage'); G.spell = null;
+  var next = h('button', { class: 'btn btn-primary big', type: 'button' }, 'Next ➜');
+  next.addEventListener('click', nextQuestion);
+  stage.replaceChildren(h('div', { class: 'feedback good' },
+    h('div', { class: 'big-emoji', 'aria-hidden': 'true' }, '⭐'),
+    h('h2', null, cheer),
+    h('p', { class: 'growth', 'aria-label': w.mastered ? w.w + ' is mastered!' : w.w + ' is growing' }, before + ' → ' + growth(w)),
+    h('p', { class: 'gain' }, '+' + gain + ' ⭐' + (G.streak >= 3 ? '  🔥 ' + G.streak + ' in a row!' : '')),
+    w.mastered ? h('p', null, '“' + w.w + '” is mastered! 🌸') : null,
+    next));
+  next.focus({ preventScroll: true });
+  speak(cheer + (w.mastered ? ' You mastered ' + w.w + '!' : ''));
+  gameTimer(nextQuestion, w.mastered ? 2800 : 2000);
+}
+function showOops(w){
+  var stage = $('stage'); G.spell = null;
+  var tiles = h('div', { class: 'tiles', 'aria-label': 'The right spelling is ' + w.w });
+  w.w.split('').forEach(function(c){ tiles.append(h('span', { class: 'tile static answer', 'aria-hidden': 'true' }, c)); });
+  var go = h('button', { class: 'btn btn-sky', type: 'button' }, "⌨️ Let's type it");
+  var box = h('div', { class: 'feedback oops' },
+    h('div', { class: 'big-emoji', 'aria-hidden': 'true' }, '💪'),
+    h('h2', null, 'Nice try!'), h('p', null, 'Here is how to spell it:'), tiles, go);
+  stage.replaceChildren(box);
+  var started = false;
+  function startCoach(){
+    if (started || !G) return; started = true;
+    var coach = makeCoach(w.w, function(){ if (G) nextQuestion(); });
+    stage.replaceChildren(h('p', { class: 'q-type center' }, "Let's type “" + w.w + "” together", h('small', null, 'Use the finger that lights up.')), coach.el);
+    keyHandler = coach.handle;
+  }
+  go.addEventListener('click', function(){ cancelSpeech(); startCoach(); });
+  var qid = G.qid;
+  speak('Nice try! ' + w.w + ' is spelled ' + spellOut(w.w) + '.').then(function(){ if (G && G.qid === qid) startCoach(); });
+}
+function endRound(){
+  var p = G.player, g = G;
+  keyHandler = null; stopAllVoice();
+  var m = masteredCount(p), all = m === p.words.length;
+  var box = $('doneBox'); box.replaceChildren();
+  box.append(h('div', { class: 'owl', 'aria-hidden': 'true' }, all ? '🌸' : '🦉'),
+    h('h1', null, all ? 'You mastered every word!' : 'Round complete! 🎉'),
+    h('div', { class: 'stats' },
+      h('div', { class: 'stat' }, h('b', null, g.right), h('span', null, '✅ right')),
+      h('div', { class: 'stat' }, h('b', null, g.oops), h('span', null, '💪 oops')),
+      h('div', { class: 'stat' }, h('b', null, '+' + g.stars), h('span', null, '⭐ stars'))));
+  var still = g.missed.filter(function(w){ return !w.mastered; });
+  if (still.length){
+    var chips = h('div', { class: 'chips', style: 'justify-content:center' });
+    still.forEach(function(w){ chips.append(h('span', { class: 'chip', style: 'padding-right:12px' }, growth(w) + ' ' + w.w)); });
+    box.append(h('div', { class: 'card' }, h('h2', null, 'Practice these more'), chips));
+  }
+  box.append(h('p', { class: 'prog-text' }, '🌸 ' + m + ' of ' + p.words.length + ' words mastered'));
+  var again = all ? h('button', { class: 'btn btn-primary big', type: 'button', onclick: playAgainReset }, '🌸 Play again')
+                  : h('button', { class: 'btn btn-primary big', type: 'button', onclick: startRound }, '▶️ Keep playing');
+  box.append(h('div', { class: 'done-actions' }, again, h('button', { class: 'btn btn-ghost big', type: 'button', onclick: goHome }, '📝 My words')));
+  G = null;
+  show('done');
+  confetti(28);
+  speak(all ? 'Wow! You mastered every word!' : 'Round complete! You earned ' + plural(g.stars, 'star') + '!');
+}
+function showAllMastered(){
+  var p = cur();
+  var box = $('doneBox'); box.replaceChildren();
+  box.append(h('div', { class: 'owl', 'aria-hidden': 'true' }, '🌸'), h('h1', null, 'Every word is mastered!'),
+    h('p', { class: 'prog-text' }, 'All ' + plural(p.words.length, 'word') + ' have bloomed. Play again to practice them from the start.'),
+    h('div', { class: 'done-actions' },
+      h('button', { class: 'btn btn-primary big', type: 'button', onclick: playAgainReset }, '🌸 Play again'),
+      h('button', { class: 'btn btn-ghost big', type: 'button', onclick: goHome }, '📝 My words')));
+  show('done'); confetti(20);
+}
+function playAgainReset(){
+  var p = cur(); if (!p) return;
+  p.words.forEach(function(w){ w.streak = 0; w.mastered = false; });
+  save(); startRound();
+}
+
+/* ---------- typing practice ---------- */
+function startTyping(){
+  var p = cur(); if (!p) return;
+  if (!p.words.length){ setMsg($('homeMsg'), 'Add some words first! ✏️ Then you can practice typing them.', 'warn'); return; }
+  var un = shuffle(p.words.filter(function(w){ return !w.mastered; })), ma = shuffle(p.words.filter(function(w){ return w.mastered; }));
+  T = { list: un.concat(ma).slice(0, 8).map(function(w){ return w.w; }), i: 0, stars: 0 };
+  G = null;
+  show('play'); nextTyping();
+}
+function nextTyping(){
+  if (!T) return;
+  updateTopBar();
+  if (T.i >= T.list.length){ typingDone(); return; }
+  var word = T.list[T.i], p = cur(), myT = T;
+  var stage = $('stage'); stage.replaceChildren();
+  var hear = h('button', { class: 'btn btn-sun hear', type: 'button', 'aria-label': 'Hear the word' }, '🔊');
+  hear.addEventListener('click', function(){ speak(word); });
+  var coach = makeCoach(word, function(){
+    if (T !== myT) return;
+    p.stars++; T.stars++; save(); T.i++; nextTyping();
+  });
+  stage.append(h('div', { class: 'q-head' }, h('p', { class: 'q-type' }, 'Typing practice', h('small', null, 'Word ' + (T.i + 1) + ' of ' + T.list.length + ' · use the finger that lights up')), hear), coach.el);
+  keyHandler = coach.handle;
+  speak(word);
+}
+function typingDone(){
+  var t = T; T = null; keyHandler = null;
+  var box = $('doneBox'); box.replaceChildren();
+  box.append(h('div', { class: 'owl', 'aria-hidden': 'true' }, '⌨️'), h('h1', null, 'Typing practice done!'),
+    h('div', { class: 'stats' },
+      h('div', { class: 'stat' }, h('b', null, t.list.length), h('span', null, '⌨️ words')),
+      h('div', { class: 'stat' }, h('b', null, '+' + t.stars), h('span', null, '⭐ stars')),
+      h('div', { class: 'stat' }, h('b', null, cur().stars), h('span', null, '⭐ total'))),
+    h('div', { class: 'done-actions' },
+      h('button', { class: 'btn btn-sky big', type: 'button', onclick: startTyping }, '⌨️ Practice again'),
+      h('button', { class: 'btn btn-ghost big', type: 'button', onclick: goHome }, '📝 My words')));
+  show('done'); confetti(24);
+  speak('Great typing! You earned ' + plural(t.stars, 'star') + '!');
+}
+
+/* ---------- physical keyboard ---------- */
+document.addEventListener('keydown', function(e){
+  if (!keyHandler) return;
+  var t = e.target;
+  if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.id !== 'ansInput') || t.isContentEditable)) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  var k = e.key;
+  if (k === 'Backspace') k = 'back';
+  else if (k === 'Enter') k = 'enter';
+  else if (k === '’' || k === '‘') k = "'";
+  else if (k && k.length === 1) k = k.toLowerCase();
+  else return;
+  if (!/^[a-z'\-]$/.test(k) && k !== 'back' && k !== 'enter') return;
+  if (e.repeat && k !== 'back') { e.preventDefault(); return; }
+  var handled = keyHandler(k);
+  if (handled !== false) e.preventDefault();
+});
+
+/* ---------- photo scanning ---------- */
+var SCAN_PROMPT = "This is a photo of a child's weekly spelling list. Find the spelling words only (ignore title, names, dates, numbers, instructions, example sentences). Reply with ONLY a JSON array of lowercase words.";
+var OCR_STOP = ['spelling','words','word','list','name','date','week','test','unit','lesson','the week','weekly','homework'];
+var scanBusy = false, prevURL = null;
+var SCAN_MSG = {
+  busy: 'The photo reader is busy right now. Please wait a minute and try again, or type the words below.',
+  self: 'Still reading the last photo. One moment! 🦉',
+  unsupported: "This kind of photo can't be opened here. Try a JPG or PNG (or take a screenshot of the photo and upload that).",
+  offline: "You seem to be offline. Connect to the internet to read a photo, or type the words below.",
+  nowords: "I couldn't find spelling words in that photo. Try a closer, brighter photo of just the list, or type the words below.",
+  rejected: "That photo couldn't be read. Try a JPG or PNG taken closer, with good light.",
+  hiccup: "The photo reader had a hiccup. Please try again in a moment.",
+  signin: "Please sign in to Claude again, then try the photo again.",
+  ocrfail: "Photo reading isn't available in this browser right now (it needs an internet connection). Please type the words below.",
+  ocrslow: "Reading the photo took too long. Try a closer photo of just the list, or type the words below.",
+  notallowed: "Claude wasn't allowed to read photos on this page (you can change that in this page's Permissions menu). ",
+  toobig: "That photo is too big to read. Try a smaller photo or a screenshot."
+};
+function scanMsg(key, extra){ setMsg($('scanMsg'), (extra || '') + (SCAN_MSG[key] || key), 'warn'); }
+function setScanUI(on, text){
+  $('scanStatus').hidden = !on;
+  if (text) $('scanStatusText').textContent = text;
+  ['camIn','upIn'].forEach(function(id){ $(id).disabled = !!on; });
+}
+function loadImage(file){
+  return new Promise(function(res, rej){
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function(){ res({ img: img, url: url }); };
+    img.onerror = function(){ URL.revokeObjectURL(url); rej(new Error('decode')); };
+    img.src = url;
+  });
+}
+function drawScaled(img, longSide, allowUp){
+  var w = img.naturalWidth || img.width, hgt = img.naturalHeight || img.height;
+  var s = longSide / Math.max(w, hgt); if (!allowUp) s = Math.min(1, s);
+  var c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(hgt * s));
+  var ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+function canvasToJpeg(c, q){
+  return new Promise(function(res){
+    try {
+      c.toBlob(function(b){
+        if (b) return res(b);
+        try { var d = c.toDataURL('image/jpeg', q), bin = atob(d.split(',')[1]), arr = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); res(new Blob([arr], { type: 'image/jpeg' })); } catch(e){ res(null); }
+      }, 'image/jpeg', q);
+    } catch(e){ res(null); }
+  });
+}
+function withTimeout(p, ms){ return Promise.race([p, new Promise(function(_, rej){ setTimeout(function(){ rej({ code: 'timeout' }); }, ms); })]); }
+async function getImageSampler(){
+  if (!window.claude) return null;
+  var s = await samplePromise;
+  if (!s) return null;
+  try { var lim = await s.limits(); return lim && lim.images ? s : null; } catch(e){ return null; }
+}
+async function scanPhoto(file){
+  if (!file) return;
+  if (scanBusy){ scanMsg('self'); return; }
+  setMsg($('scanMsg'), ''); setMsg($('addMsg'), '');
+  if (file.type && !/^image\//i.test(file.type)){ scanMsg('unsupported'); return; }
+  scanBusy = true; setScanUI(true, 'Opening the photo…');
+  try {
+    var loaded;
+    try { loaded = await loadImage(file); } catch(e){ scanMsg('unsupported'); return; }
+    if (prevURL) URL.revokeObjectURL(prevURL);
+    prevURL = loaded.url;
+    var pv = $('photoPrev'); pv.src = loaded.url; pv.hidden = false;
+    var note = '';
+    var sampler = await getImageSampler();
+    if (sampler){
+      if (navigator.onLine === false){ scanMsg('offline'); return; }
+      setScanUI(true, 'Reading your list… 🦉 (this can take up to a minute)');
+      var blob = await canvasToJpeg(drawScaled(loaded.img, 1400, false), 0.85);
+      if (!blob){ scanMsg('unsupported'); return; }
+      try {
+        var arr = await sampler.json(SCAN_PROMPT, { images: [blob] });
+        var words = Array.isArray(arr) ? arr.map(function(x){ return typeof x === 'string' ? cleanWord(x) : ''; }).filter(Boolean) : [];
+        var uniq = words.filter(function(w, i){ return words.indexOf(w) === i; });
+        if (!uniq.length){ scanMsg('nowords'); return; }
+        var r = addWords(uniq);
+        renderHome();
+        var t = 'Found ' + plural(uniq.length, 'word') + '! ';
+        if (r.dup) t += (r.added ? 'Added ' + r.added + ' (' + r.dup + ' were already on the list). ' : 'They were all already on the list. ');
+        t += 'Look them over below and tap ✕ on any that look wrong.';
+        setMsg($('scanMsg'), t, 'good');
+        return;
+      } catch(e){
+        var code = e && e.code;
+        if (code === 'not_granted'){ note = SCAN_MSG.notallowed; }
+        else if (['sampling_disabled','images_unavailable','capability_disabled','capability_removed','not_declared'].indexOf(code) >= 0){ note = ''; }
+        else {
+          scanMsg(code === 'rate_limited' ? 'busy' : code === 'image_rejected' ? 'rejected' : code === 'session_expired' ? 'signin'
+            : (code === 'invalid_json' || code === 'empty_completion' || code === 'refused') ? 'nowords'
+            : code === 'prompt_too_large' ? 'toobig'
+            : navigator.onLine === false ? 'offline' : 'hiccup');
+          return;
+        }
+      }
+    }
+    await ocrFallback(loaded.img, note);
+  } finally {
+    scanBusy = false; setScanUI(false);
+  }
+}
+var tessPromise = null;
+function loadTesseract(){
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  if (tessPromise) return tessPromise;
+  tessPromise = new Promise(function(res, rej){
+    var s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js';
+    s.async = true;
+    s.onload = function(){ window.Tesseract ? res(window.Tesseract) : rej(new Error('missing')); };
+    s.onerror = function(){ tessPromise = null; rej(new Error('load')); };
+    document.head.appendChild(s);
+  });
+  return tessPromise;
+}
+function prepForOcr(img){
+  var c = drawScaled(img, 2400, true), ctx = c.getContext('2d');
+  var d = ctx.getImageData(0, 0, c.width, c.height), px = d.data, hist = new Uint32Array(256), n = px.length / 4, i;
+  for (i = 0; i < px.length; i += 4){ var g = (px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114) | 0; px[i] = g; hist[g]++; }
+  var lo = 0, hi = 255, acc = 0;
+  for (i = 0; i < 256; i++){ acc += hist[i]; if (acc > n * 0.02){ lo = i; break; } }
+  acc = 0;
+  for (i = 255; i >= 0; i--){ acc += hist[i]; if (acc > n * 0.02){ hi = i; break; } }
+  if (hi - lo < 20){ lo = 0; hi = 255; }
+  var scale = 255 / (hi - lo);
+  for (i = 0; i < px.length; i += 4){
+    var v = (px[i] - lo) * scale;
+    v = (v - 128) * 1.35 + 128;
+    v = v < 0 ? 0 : v > 255 ? 255 : v;
+    px[i] = px[i + 1] = px[i + 2] = v;
+  }
+  ctx.putImageData(d, 0, 0);
+  return c;
+}
+async function ocrFallback(img, note){
+  if (navigator.onLine === false){ scanMsg('offline', note); return; }
+  setScanUI(true, 'Reading the photo on this device… (about 30 seconds)');
+  var Tess;
+  try { Tess = await withTimeout(loadTesseract(), 25000); } catch(e){ scanMsg('ocrfail', note); return; }
+  var text;
+  try {
+    var canvas = prepForOcr(img);
+    var res = await withTimeout(Tess.recognize(canvas, 'eng'), 120000);
+    text = (res && res.data && res.data.text) || '';
+  } catch(e){ scanMsg(e && e.code === 'timeout' ? 'ocrslow' : 'ocrfail', note); return; }
+  var seen = {}, words = [];
+  parseWordText(text).forEach(function(w){
+    if (w.length < 2 || OCR_STOP.indexOf(w) >= 0 || seen[w]) return;
+    if (!/[aeiouy]/.test(w)) return;        // drop OCR junk like "rnm"
+    seen[w] = 1; words.push(w);
+  });
+  if (!words.length){ scanMsg('nowords', note); return; }
+  var ta = $('wordText');
+  ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + words.join('\n');
+  setMsg($('scanMsg'), (note ? note : '') + 'I read ' + plural(words.length, 'word') + ' from the photo and put them in the box below. Fix any mistakes, then tap “Add words”.', 'good');
+  try { ta.focus({ preventScroll: true }); ta.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); } catch(e){}
+}
+
+/* ---------- Home Screen icon (PNG made on the fly) ---------- */
+function makeTouchIcon(){
+  try {
+    var c = document.createElement('canvas'); c.width = c.height = 180;
+    var x = c.getContext('2d');
+    x.fillStyle = '#2a9d55'; x.fillRect(0, 0, 180, 180);
+    x.fillStyle = '#ffbf2e'; x.beginPath(); x.arc(150, 30, 34, 0, Math.PI * 2); x.fill();
+    x.font = '120px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🦉', 90, 100);
+    var l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.href = c.toDataURL('image/png');
+    document.head.appendChild(l);
+  } catch(e){}
+}
+
+/* ---------- wire up ---------- */
+$('addPlayerBtn').addEventListener('click', addPlayer);
+$('newName').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); addPlayer(); } });
+$('switchBtn').addEventListener('click', function(){ cancelSpeech(); renderWho(); });
+$('playBtn').addEventListener('click', startRound);
+$('typeBtn').addEventListener('click', startTyping);
+$('addWordsBtn').addEventListener('click', onAddWords);
+$('copyBtn').addEventListener('click', copyList);
+twoTap($('clearBtn'), '🧹 Start a new list', 'Tap again to clear all words', function(){
+  var p = cur(); if (!p) return;
+  p.words = []; p.stars = 0; save(); renderHome();
+  setMsg($('copyMsg'), 'Fresh start! Add the new list above. ✨', 'good');
+});
+$('quitBtn').addEventListener('click', goHome);
+['camIn','upIn'].forEach(function(id){
+  $(id).addEventListener('change', function(e){ var f = e.target.files && e.target.files[0]; e.target.value = ''; scanPhoto(f); });
+});
+
+load();
+makeTouchIcon();
+renderVoices();
+[300, 1200, 3000].forEach(function(ms){ setTimeout(function(){ voiceCache = {}; renderVoices(); }, ms); });
+if (cur()) goHome(); else renderWho();
+if (!storageOK) $('storageNote').hidden = false;
+})();
+</script>
