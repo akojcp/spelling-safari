@@ -441,7 +441,16 @@ details[open].card>summary::after{content:"▴"}
 
   <div class="card" data-subject="math" hidden>
     <h2>Problems from homework</h2>
-    <label for="mathText" class="lbl">Type or paste problems</label>
+    <div class="photo-row">
+      <label class="btn btn-sun" for="mathCamIn">📷 Take photo</label>
+      <label class="btn btn-ghost" for="mathUpIn">🖼️ Upload photo</label>
+    </div>
+    <input id="mathCamIn" class="vh" type="file" accept="image/*" capture="environment" tabindex="-1">
+    <input id="mathUpIn" class="vh" type="file" accept="image/*" tabindex="-1">
+    <img id="mathPhotoPrev" class="photo-prev" alt="The photo of the math homework" hidden>
+    <div id="mathScanStatus" class="scan-status" hidden aria-live="polite"><span class="spinner" aria-hidden="true"></span><span id="mathScanStatusText">Reading the problems…</span></div>
+    <p id="mathScanMsg" class="msg" aria-live="polite"></p>
+    <label for="mathText" class="lbl">Or type or paste problems</label>
     <textarea id="mathText" class="text-in" placeholder="36 + 47, 52 - 18, 6 x 7, 12 / 3" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea>
     <button id="addMathBtn" class="btn btn-primary" type="button">➕ Add problems</button>
     <p id="mathMsg" class="msg" aria-live="polite"></p>
@@ -1675,7 +1684,7 @@ function onAddMath(){
     return;
   }
   var n = addMathItems(p, r.list, 'custom');
-  ta.value = ''; save(); renderHome();
+  ta.value = ''; $('mathPhotoPrev').hidden = true; setMsg($('mathScanMsg'), ''); save(); renderHome();
   var t = n ? 'Added ' + plural(n, 'problem') + '!' : 'Those problems are already in your practice.';
   if (r.bad) t += ' (Skipped ' + plural(r.bad, 'problem') + ': answers need to be whole numbers, 0 or more.)';
   setMsg(msg, t, n ? 'good' : 'warn');
@@ -2027,6 +2036,12 @@ document.addEventListener('keydown', function(e){
 /* ---------- photo scanning ---------- */
 var SCAN_PROMPT = "This is a photo of a child's weekly spelling list. Find the spelling words only (ignore title, names, dates, numbers, instructions, example sentences). Reply with ONLY a JSON array of lowercase words.";
 var OCR_STOP = ['spelling','words','word','list','name','date','week','test','unit','lesson','the week','weekly','homework'];
+var MATH_SCAN_PROMPT = "This is a photo of a child's math homework (2nd or 3rd grade). Find every arithmetic problem that has two whole numbers and one operation: addition, subtraction, multiplication or division. Include problems written across (36 + 47) and problems stacked in columns. Ignore page numbers, dates, names, instructions, word problems, and any answers the child already wrote. Reply with ONLY a JSON array of strings like \"36 + 47\", using + - x / for the operations.";
+var SCAN_CFG = {
+  spell: { msg: 'scanMsg', status: 'scanStatus', statusText: 'scanStatusText', prev: 'photoPrev', inputs: ['camIn', 'upIn'], text: 'wordText', addMsg: 'addMsg' },
+  math:  { msg: 'mathScanMsg', status: 'mathScanStatus', statusText: 'mathScanStatusText', prev: 'mathPhotoPrev', inputs: ['mathCamIn', 'mathUpIn'], text: 'mathText', addMsg: 'mathMsg', math: true }
+};
+var scanCfg = SCAN_CFG.spell;
 var scanBusy = false, prevURL = null;
 var SCAN_MSG = {
   busy: 'The photo reader is busy right now. Please wait a minute and try again, or type the words below.',
@@ -2042,11 +2057,18 @@ var SCAN_MSG = {
   notallowed: "Claude wasn't allowed to read photos on this page (you can change that in this page's Permissions menu). ",
   toobig: "That photo is too big to read. Try a smaller photo or a screenshot."
 };
-function scanMsg(key, extra){ setMsg($('scanMsg'), (extra || '') + (SCAN_MSG[key] || key), 'warn'); }
+function scanText(key){
+  var t = SCAN_MSG[key] || key;
+  if (scanCfg.math) t = key === 'nowords' ? "I couldn't find math problems in that photo. Try a closer, brighter photo of just the problems, or type them below."
+    : t.replace('type the words below', 'type the problems below').replace('of just the list', 'of just the problems');
+  return t;
+}
+function scanMsg(key, extra){ setMsg($(scanCfg.msg), (extra || '') + scanText(key), 'warn'); }
 function setScanUI(on, text){
-  $('scanStatus').hidden = !on;
-  if (text) $('scanStatusText').textContent = text;
-  ['camIn','upIn'].forEach(function(id){ $(id).disabled = !!on; });
+  $(scanCfg.status).hidden = !on;
+  if (text) $(scanCfg.statusText).textContent = text;
+  // both readers share one busy flag, so lock every photo button while one works
+  ['camIn', 'upIn', 'mathCamIn', 'mathUpIn'].forEach(function(id){ $(id).disabled = !!on; });
 }
 function loadImage(file){
   return new Promise(function(res, rej){
@@ -2083,10 +2105,11 @@ async function getImageSampler(){
   if (!s) return null;
   try { var lim = await s.limits(); return lim && lim.images ? s : null; } catch(e){ return null; }
 }
-async function scanPhoto(file){
+async function scanPhoto(file, mode){
   if (!file) return;
-  if (scanBusy){ scanMsg('self'); return; }
-  setMsg($('scanMsg'), ''); setMsg($('addMsg'), '');
+  if (scanBusy){ var keep = scanCfg; scanCfg = SCAN_CFG[mode] || SCAN_CFG.spell; scanMsg('self'); scanCfg = keep; return; }
+  scanCfg = SCAN_CFG[mode] || SCAN_CFG.spell;
+  setMsg($(scanCfg.msg), ''); setMsg($(scanCfg.addMsg), '');
   if (file.type && !/^image\//i.test(file.type)){ scanMsg('unsupported'); return; }
   scanBusy = true; setScanUI(true, 'Opening the photo…');
   try {
@@ -2094,23 +2117,25 @@ async function scanPhoto(file){
     try { loaded = await loadImage(file); } catch(e){ scanMsg('unsupported'); return; }
     if (prevURL) URL.revokeObjectURL(prevURL);
     prevURL = loaded.url;
-    var pv = $('photoPrev'); pv.src = loaded.url; pv.hidden = false;
+    ['photoPrev', 'mathPhotoPrev'].forEach(function(id){ if (id !== scanCfg.prev) $(id).hidden = true; });
+    var pv = $(scanCfg.prev); pv.src = loaded.url; pv.hidden = false;
     var note = '';
     var sampler = await getImageSampler();
     if (sampler){
       if (navigator.onLine === false){ scanMsg('offline'); return; }
-      setScanUI(true, 'Reading your list… 🦉 (this can take up to a minute)');
+      setScanUI(true, (scanCfg.math ? 'Reading the problems…' : 'Reading your list…') + ' 🦉 (this can take up to a minute)');
       var blob = await canvasToJpeg(drawScaled(loaded.img, 1400, false), 0.85);
       if (!blob){ scanMsg('unsupported'); return; }
       try {
-        var arr = await sampler.json(SCAN_PROMPT, { images: [blob] });
+        var arr = await sampler.json(scanCfg.math ? MATH_SCAN_PROMPT : SCAN_PROMPT, { images: [blob] });
+        if (scanCfg.math){ applyMathScan(arr); return; }
         var words = Array.isArray(arr) ? arr.map(function(x){ return typeof x === 'string' ? cleanWord(x) : ''; }).filter(Boolean) : [];
         var uniq = words.filter(function(w, i){ return words.indexOf(w) === i; });
         if (!uniq.length){ scanMsg('nowords'); return; }
         var r = addWords(uniq);
         renderHome();
         var t = 'Found ' + plural(uniq.length, 'word') + '! ';
-        if (r.dup) t += (r.added ? 'Added ' + r.added + ' (' + r.dup + ' were already on the list). ' : 'They were all already on the list. ');
+        if (r.dup) t += (r.added ? 'Added ' + r.added + ' (' + plural(r.dup, 'was', 'were') + ' already on the list). ' : 'They were all already on the list. ');
         t += 'Look them over below and tap ✕ on any that look wrong.';
         setMsg($('scanMsg'), t, 'good');
         return;
@@ -2165,6 +2190,23 @@ function prepForOcr(img){
   ctx.putImageData(d, 0, 0);
   return c;
 }
+function applyMathScan(arr){
+  var p = cur(); if (!p) return;
+  var text = Array.isArray(arr) ? arr.filter(function(x){ return typeof x === 'string'; }).join(', ') : '';
+  var r = parseProblems(text);
+  if (!r.list.length){ scanMsg('nowords'); return; }
+  var n = addMathItems(p, r.list, 'custom');
+  save(); renderHome();
+  var t = 'Found ' + plural(r.list.length, 'problem') + '! ';
+  if (n < r.list.length) t += n ? 'Added ' + n + ' (' + plural(r.list.length - n, 'was', 'were') + ' already in your practice). ' : 'They were all already in your practice. ';
+  if (r.bad) t += 'Skipped ' + plural(r.bad, 'problem') + ' without a whole-number answer. ';
+  t += 'Look them over below and tap ✕ on any that look wrong.';
+  setMsg($(scanCfg.msg), t, 'good');
+}
+// OCR often reads 0 as O and 1 as l or I inside numbers; fix those before looking for problems.
+function cleanOcrMath(text){
+  return String(text || '').replace(/[0-9OolI|]{2,}/g, function(m){ return /\d/.test(m) ? m.replace(/[Oo]/g, '0').replace(/[lI|]/g, '1') : m; });
+}
 async function ocrFallback(img, note){
   if (navigator.onLine === false){ scanMsg('offline', note); return; }
   setScanUI(true, 'Reading the photo on this device… (about 30 seconds)');
@@ -2176,6 +2218,15 @@ async function ocrFallback(img, note){
     var res = await withTimeout(Tess.recognize(canvas, 'eng'), 120000);
     text = (res && res.data && res.data.text) || '';
   } catch(e){ scanMsg(e && e.code === 'timeout' ? 'ocrslow' : 'ocrfail', note); return; }
+  if (scanCfg.math){
+    var r = parseProblems(cleanOcrMath(text));
+    if (!r.list.length){ setMsg($(scanCfg.msg), (note || '') + "I couldn't find math problems in that photo. Problems written across, like 36 + 47, read best. You can type them below.", 'warn'); return; }
+    var mt = $('mathText');
+    mt.value = (mt.value.trim() ? mt.value.trim() + '\n' : '') + r.list.map(function(t){ return t[0] + ' ' + t[1] + ' ' + t[2]; }).join('\n');
+    setMsg($(scanCfg.msg), (note || '') + 'I read ' + plural(r.list.length, 'problem') + ' from the photo and put them in the box below. Fix any mistakes, then tap “Add problems”.', 'good');
+    try { mt.focus({ preventScroll: true }); mt.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); } catch(e){}
+    return;
+  }
   var seen = {}, words = [];
   parseWordText(text).forEach(function(w){
     if (w.length < 2 || OCR_STOP.indexOf(w) >= 0 || seen[w]) return;
@@ -2227,8 +2278,9 @@ twoTap($('clearBtn'), '🧹 Start a new list', 'Tap again: save this list and st
   setMsg($('copyMsg'), saved ? 'Saved! Your old list is under 📚 Past lists. Add the new words above. ✨' : 'Fresh start! Add the new list above. ✨', 'good');
 });
 $('quitBtn').addEventListener('click', goHome);
-['camIn','upIn'].forEach(function(id){
-  $(id).addEventListener('change', function(e){ var f = e.target.files && e.target.files[0]; e.target.value = ''; scanPhoto(f); });
+['camIn', 'upIn', 'mathCamIn', 'mathUpIn'].forEach(function(id){
+  var mode = id.indexOf('math') === 0 ? 'math' : 'spell';
+  $(id).addEventListener('change', function(e){ var f = e.target.files && e.target.files[0]; e.target.value = ''; scanPhoto(f, mode); });
 });
 
 load();
