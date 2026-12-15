@@ -1083,8 +1083,10 @@ function startRound(){
   T = null;
   show('play'); nextQuestion();
 }
-// Review: up to 10 words from all past lists. Each starts at "hear it, spell it"; one right answer clears it,
-// a miss sends it back through the easier question types. Misses are remembered on the saved word.
+// Review: up to 10 words from all past lists, with the three question types mixed evenly.
+// One right answer clears a word; a miss brings it back later as a different question type.
+// Misses are remembered on the saved word.
+var QTYPES = ['pick', 'tiles', 'spell'];
 var REVIEW_SIZE = 10;
 function startReview(){
   var p = cur(); if (!p) return;
@@ -1092,7 +1094,9 @@ function startReview(){
   if (!pool.length){ setMsg($('homeMsg'), 'There are no past lists yet. They appear here after you tap “Start a new list”.', 'warn'); return; }
   var hard = shuffle(pool.filter(function(w){ return w.misses > 0; })).sort(function(a, b){ return b.misses - a.misses; }).slice(0, Math.ceil(REVIEW_SIZE / 2));
   var rest = shuffle(pool.filter(function(w){ return hard.indexOf(w) < 0; }));
-  var picked = shuffle(hard.concat(rest).slice(0, REVIEW_SIZE)).map(function(w){ return { w: w.w, streak: 2, misses: 0, mastered: false, src: w }; });
+  var picked = shuffle(hard.concat(rest).slice(0, REVIEW_SIZE));
+  var types = shuffle(picked.map(function(_, i){ return QTYPES[i % 3]; }));
+  picked = picked.map(function(w, i){ return { w: w.w, streak: 2, misses: 0, mastered: false, src: w, qtype: types[i] }; });
   G = { player: p, review: true, maxTurns: 26, queue: picked.slice(), words: picked, turn: 0, right: 0, oops: 0, stars: 0, streak: 0, missed: [], cur: null, qid: 0, answered: false, spell: null };
   T = null;
   show('play'); nextQuestion();
@@ -1142,8 +1146,9 @@ function nextQuestion(){
   G.cur = w; G.qid++; G.answered = false; G.spell = null; keyHandler = null;
   updateTopBar();
   var stage = $('stage'); stage.replaceChildren();
-  if (w.streak <= 0) renderPick(stage, w);
-  else if (w.streak === 1) renderTiles(stage, w);
+  var qt = G.review ? w.qtype : (w.streak <= 0 ? 'pick' : w.streak === 1 ? 'tiles' : 'spell');
+  if (qt === 'pick') renderPick(stage, w);
+  else if (qt === 'tiles') renderTiles(stage, w);
   else renderSpell(stage, w);
   try { window.scrollTo(0, 0); } catch(e){}
   sayWord(w.w, false);
@@ -1296,6 +1301,7 @@ function answer(ok){
   } else {
     w.streak = 0; w.misses++; G.streak = 0; G.oops++;
     if (w.src) w.src.misses++;
+    if (G.review){ w.streak = 2; w.qtype = pick(QTYPES.filter(function(t){ return t !== w.qtype; })); }
     if (G.missed.indexOf(w) < 0) G.missed.push(w);
     reinsert(w, 1);
     save(); updateTopBar();
