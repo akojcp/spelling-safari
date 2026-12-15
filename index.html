@@ -316,6 +316,17 @@ details[open].card>summary::after{content:"▴"}
 .hop-n{background:var(--card);border:2px solid var(--sky);border-radius:12px;padding:4px 10px;color:var(--ink)}
 @media (max-width:380px){ .problem{font-size:2.1rem} .tf{grid-template-columns:repeat(5,22px);grid-auto-rows:22px} .nkey{min-height:52px} .rod{height:96px} .flat{width:96px;height:96px;background-size:9.2px 9.2px} }
 
+/* Story problems */
+.story{display:flex;gap:12px;align-items:flex-start;background:var(--sun-soft);border:2px solid var(--sun-deep);border-radius:20px;padding:14px 16px}
+.story-emoji{font-size:2.6rem;line-height:1;flex:none}
+.story-text{font-size:1.3rem;line-height:1.45;font-weight:500;color:var(--ink);text-wrap:pretty}
+.story-wrap{display:flex;flex-direction:column;gap:10px}
+.problem.small{font-size:1.9rem}
+.story-math{font-size:1.2rem;font-weight:600}
+.story-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:2px dashed var(--line);border-radius:18px;padding:8px 10px 8px 14px}
+#storyBtn[aria-pressed="true"]{background:var(--leaf);color:var(--leaf-ink);box-shadow:0 3px 0 var(--leaf-deep)}
+@media (max-width:380px){ .story-text{font-size:1.15rem} .story-emoji{font-size:2.1rem} }
+
 /* Confetti */
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
 .cf{position:absolute;top:-48px;animation:fall 1.9s ease-in forwards}
@@ -436,6 +447,10 @@ details[open].card>summary::after{content:"▴"}
     <div id="mathSets" class="stack"></div>
     <h3 class="lbl">✖️ Times tables</h3>
     <div id="timesRow" class="times-row"></div>
+    <div class="story-toggle">
+      <span class="set-name"><span>📖 Story problems</span><small>About 1 in 3 questions becomes a short story, like “Maya has 7 apples…”.</small></span>
+      <button id="storyBtn" class="btn btn-ghost small" type="button" aria-pressed="true">On</button>
+    </div>
     <p id="setMsg" class="msg" aria-live="polite"></p>
   </div>
 
@@ -1270,6 +1285,7 @@ function nextQuestion(){
   updateTopBar();
   var stage = $('stage'); stage.replaceChildren();
   var qt = G.review ? w.qtype : (w.streak <= 0 ? 'pick' : w.streak === 1 ? 'tiles' : 'spell');
+  G.story = (G.math && G.player.math.stories && Math.random() < STORY_CHANCE) ? makeStory(w, G.player.name) : null;
   if (G.math){
     if (qt === 'pick') renderMathPick(stage, w); else if (qt === 'tiles') renderMathBuild(stage, w); else renderMathAnswer(stage, w);
   }
@@ -1277,7 +1293,7 @@ function nextQuestion(){
   else if (qt === 'tiles') renderTiles(stage, w);
   else renderSpell(stage, w);
   try { window.scrollTo(0, 0); } catch(e){}
-  sayWord(G.math ? mathSay(w) : w.w, false);
+  sayWord(G.math ? mathPrompt(w) : w.w, false);
 }
 
 function renderPick(stage, w){
@@ -1447,6 +1463,7 @@ function showCorrect(w, before, gain){
     h('h2', null, cheer),
     h('p', { class: 'growth', 'aria-label': w.mastered ? w.w + ' is mastered!' : w.w + ' is growing' }, before + ' → ' + growth(w)),
     h('p', { class: 'gain' }, '+' + gain + ' ⭐' + (G.streak >= 3 ? '  🔥 ' + G.streak + ' in a row!' : '')),
+    (G.math && G.story) ? h('p', { class: 'story-math' }, 'The math: ' + w.w + ' = ' + w.ans) : null,
     w.mastered ? h('p', null, G.review ? '“' + w.w + '” remembered! 🌸' : '“' + w.w + '” is mastered! 🌸') : null,
     next));
   next.focus({ preventScroll: true });
@@ -1618,7 +1635,7 @@ function sanitizeMath(m){
   });
   var sets = [];
   (Array.isArray(m.sets) ? m.sets : []).forEach(function(id){ if (SET_IDS.indexOf(id) >= 0 && sets.indexOf(id) < 0) sets.push(id); });
-  return { items: items, sets: sets, stars: clampInt(m.stars, 0, 1e7) };
+  return { items: items, sets: sets, stars: clampInt(m.stars, 0, 1e7), stories: m.stories !== false };
 }
 function genSet(id){
   var out = [], a, b, c;
@@ -1725,6 +1742,9 @@ function renderMathHome(p){
     b.addEventListener('click', function(){ if (!added) addSet(p, id); else armButton(b, 'Remove?', function(){ removeSet(p, id); }); });
     tr.append(b);
   });
+  var sb = $('storyBtn'), on = p.math.stories;
+  sb.setAttribute('aria-pressed', on ? 'true' : 'false'); sb.textContent = on ? '✓ On' : 'Off';
+  sb.setAttribute('aria-label', 'Story problems ' + (on ? 'on' : 'off'));
   var chips = $('mathChips'); chips.replaceChildren();
   p.math.items.filter(function(it){ return it.set === 'custom'; }).forEach(function(it){
     chips.append(h('span', { class: 'chip' + (it.mastered ? ' done' : '') },
@@ -1761,6 +1781,43 @@ function renderTTMap(p){
 /* speech helpers */
 function mathPlain(w){ return w.a + ' ' + OP_WORD[w.op] + ' ' + w.b; }
 function mathSay(w){ return 'What is ' + mathPlain(w) + '?'; }
+// What gets read aloud for the current question: the story if there is one, else "What is 7 plus 8?"
+function mathPrompt(w){ return (G && G.story) ? G.story.text : mathSay(w); }
+
+/* ---------- story problems ---------- */
+var STORY_CHANCE = 0.34;   // about 1 in 3 math questions
+var STORY_ITEMS = [['apple','apples','🍎'],['sticker','stickers','⭐'],['crayon','crayons','🖍️'],['shell','shells','🐚'],['marble','marbles','🔵'],
+                   ['cookie','cookies','🍪'],['toy car','toy cars','🚗'],['book','books','📚'],['balloon','balloons','🎈'],['acorn','acorns','🌰']];
+function pl(n, one, many){ return n + ' ' + (n === 1 ? one : many); }
+var STORIES = {
+  '+': [
+    function(N, a, b, I){ return [N + ' has ' + pl(a, I[0], I[1]) + '. A friend gives ' + N + ' ' + b + ' more. How many ' + I[1] + ' does ' + N + ' have now?', I[2]]; },
+    function(N, a, b){ return ['There ' + (a === 1 ? 'is 1 duck' : 'are ' + a + ' ducks') + ' in the pond. ' + (b === 1 ? '1 more duck swims' : b + ' more ducks swim') + ' over. How many ducks are in the pond now?', '🦆']; },
+    function(N, a, b){ return [N + ' read ' + pl(a, 'page', 'pages') + ' on Monday and ' + pl(b, 'page', 'pages') + ' on Tuesday. How many pages did ' + N + ' read in all?', '📖']; }
+  ],
+  '−': [
+    function(N, a, b, I){ return [N + ' had ' + pl(a, I[0], I[1]) + ' and gave ' + b + ' to a friend. How many ' + I[1] + ' does ' + N + ' have left?', I[2]]; },
+    function(N, a, b){ return ['There ' + (a === 1 ? 'was 1 bird' : 'were ' + a + ' birds') + ' in a tree. ' + (b === 1 ? '1 bird flew' : b + ' birds flew') + ' away. How many birds are still in the tree?', '🐦']; },
+    function(N, a, b){ return [N + ' baked ' + pl(a, 'cookie', 'cookies') + '. The family ate ' + b + '. How many cookies are left?', '🍪']; }
+  ],
+  '×': [
+    function(N, a, b, I){ return [N + ' has ' + pl(a, 'bag', 'bags') + '. Each bag has ' + pl(b, I[0], I[1]) + '. How many ' + I[1] + ' are there in all?', I[2]]; },
+    function(N, a, b){ return ['There ' + (a === 1 ? 'is 1 row' : 'are ' + a + ' rows') + ' of chairs, with ' + pl(b, 'chair', 'chairs') + ' in each row. How many chairs are there?', '🪑']; },
+    function(N, a, b){ return [N + ' buys ' + pl(a, 'pack', 'packs') + ' of stickers. Each pack has ' + pl(b, 'sticker', 'stickers') + '. How many stickers does ' + N + ' get?', '⭐']; }
+  ],
+  '÷': [
+    function(N, a, b, I){ return [N + ' puts ' + pl(a, I[0], I[1]) + ' into ' + pl(b, 'bag', 'bags') + ', with the same number in each bag. How many ' + I[1] + ' go in each bag?', I[2]]; },
+    function(N, a, b){ return [pl(a, 'kid', 'kids') + ' split into ' + pl(b, 'equal team', 'equal teams') + '. How many kids are on each team?', '🤸']; }
+  ]
+};
+var STORY_KIND = { '+': 'an adding', '−': 'a take-away', '×': 'a times', '÷': 'a sharing (dividing)' };
+function makeStory(w, name){
+  if (!w.a || !w.b) return null;
+  if ((w.op === '×' || w.op === '÷') && (w.a === 1 || w.b === 1)) return null;   // "1 equal team" reads oddly
+  var r = pick(STORIES[w.op])(name, w.a, w.b, pick(STORY_ITEMS));
+  return { text: r[0], emoji: r[1] };
+}
+function storyEl(st){ return h('div', { class: 'story' }, h('span', { class: 'story-emoji', 'aria-hidden': 'true' }, st.emoji), h('p', { class: 'story-text' }, st.text)); }
 var NUMW = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
   thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fourty: 40,
   fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
@@ -1791,7 +1848,10 @@ function numberFrom(t){
 }
 
 /* widgets */
-function problemEl(w, ans){ return h('div', { class: 'problem', 'aria-label': mathPlain(w) + ' equals ' + (ans == null ? 'what?' : ans) }, w.w + ' = ', h('span', { class: 'q-mark' }, ans == null ? '?' : ans)); }
+function problemEl(w, ans){
+  if (G && G.story) return h('div', { class: 'story-wrap' }, storyEl(G.story), h('div', { class: 'problem small' }, 'Answer: ', h('span', { class: 'q-mark' }, '?')));
+  return h('div', { class: 'problem', 'aria-label': mathPlain(w) + ' equals ' + (ans == null ? 'what?' : ans) }, w.w + ' = ', h('span', { class: 'q-mark' }, ans == null ? '?' : ans));
+}
 function makeNumpad(onKey){
   var el = h('div', { class: 'numpad', role: 'group', 'aria-label': 'Number pad' });
   ['1','2','3','4','5','6','7','8','9','back','0','clear'].forEach(function(k){
@@ -1819,7 +1879,7 @@ function mathDistractors(w){
 
 /* question types */
 function renderMathPick(stage, w){
-  stage.append(qHead('Pick the answer', 'Tap the right number.', mathSay(w)), problemEl(w));
+  stage.append(qHead(G.story ? '📖 Story problem' : 'Pick the answer', G.story ? 'Listen, then tap the answer.' : 'Tap the right number.', mathPrompt(w)), problemEl(w));
   var box = h('div', { class: 'choices num' });
   shuffle([w.ans].concat(mathDistractors(w))).forEach(function(v){
     var b = h('button', { class: 'btn choice', type: 'button' }, String(v));
@@ -1840,7 +1900,7 @@ function blocksEl(n){
   return el;
 }
 function renderMathBuild(stage, w){
-  stage.append(qHead('Build it with blocks', 'Make the answer with tens and ones.', mathSay(w)), problemEl(w));
+  stage.append(qHead(G.story ? '📖 Story problem' : 'Build it with blocks', G.story ? 'Listen, then build the answer with blocks.' : 'Make the answer with tens and ones.', mathPrompt(w)), problemEl(w));
   var total = 0, history = [];
   var area = h('div', { class: 'build-area' }), count = h('p', { class: 'build-count', 'aria-live': 'polite' });
   var btnRow = h('div', { class: 'build-btns' });
@@ -1863,7 +1923,8 @@ function renderMathBuild(stage, w){
 }
 function renderMathAnswer(stage, w){
   var target = String(w.ans);
-  stage.append(qHead('Answer it', 'Say the number or tap it.', mathSay(w)));
+  stage.append(qHead(G.story ? '📖 Story problem' : 'Answer it', G.story ? 'Listen, then say or tap the answer.' : 'Say the number or tap it.', mathPrompt(w)));
+  if (G.story) stage.append(storyEl(G.story));
   var prob = h('div', { class: 'problem' });
   var input = h('input', { id: 'ansInput', class: 'ans-input', type: 'text', inputmode: 'none', autocomplete: 'off', 'aria-label': 'Your answer' });
   var micBtn = h('button', { class: 'btn btn-ghost mic', type: 'button', 'aria-pressed': 'false' }, '🎤 Say the number');
@@ -1876,8 +1937,9 @@ function renderMathAnswer(stage, w){
             micLabel: '🎤 Say the number', listenHint: 'Listening… say the answer, like “fifteen”.' };
   G.spell = S;
   function renderProb(){
-    prob.replaceChildren(w.w + ' = ', h('span', { class: 'num-ans' + (S.answer ? ' has' : '') }, S.answer || '?'), input);
-    prob.setAttribute('aria-label', mathPlain(w) + ' equals ' + (S.answer || 'what?'));
+    prob.replaceChildren(G.story ? 'Answer: ' : w.w + ' = ', h('span', { class: 'num-ans' + (S.answer ? ' has' : '') }, S.answer || '?'), input);
+    prob.classList.toggle('small', !!G.story);
+    prob.setAttribute('aria-label', (G.story ? 'Your answer is ' : mathPlain(w) + ' equals ') + (S.answer || 'not entered yet'));
     input.value = S.answer;
   }
   S.setAnswer = function(a){ S.answer = String(a || '').replace(/\D/g, '').slice(0, 4); renderProb(); };
@@ -1982,6 +2044,7 @@ function showMathOops(w){
   var stage = $('stage'); G.spell = null;
   var ex = makeExplain(w), qid = G.qid, ans = '', done = false;
   var box = h('div', { class: 'feedback oops' }, h('div', { class: 'big-emoji', 'aria-hidden': 'true' }, '💪'), h('h2', null, 'Nice try!'),
+    G.story ? h('p', { class: 'story-math' }, 'This is ' + STORY_KIND[w.op] + ' story: ' + w.w) : null,
     h('p', null, "Let's figure it out together:"), ex.el);
   var prob = h('div', { class: 'problem' });
   var note = h('p', { class: 'mic-status', 'aria-live': 'polite' }, 'Now you try! Type the answer.');
@@ -2012,7 +2075,7 @@ function showMathOops(w){
   renderProb();
   stage.replaceChildren(box, prob, note, check, makeNumpad(onKey));
   keyHandler = onKey;
-  speak('Nice try! ' + ex.say + ' Now you try.');
+  speak('Nice try! ' + (G.story ? 'This is ' + STORY_KIND[w.op] + ' story: ' + mathPlain(w) + '. ' : '') + ex.say + ' Now you try.');
 }
 
 /* ---------- physical keyboard ---------- */
@@ -2265,6 +2328,11 @@ function setSubject(sub){ var p = cur(); if (!p || p.subject === sub) return; p.
 $('subSpell').addEventListener('click', function(){ setSubject('spell'); });
 $('subMath').addEventListener('click', function(){ setSubject('math'); });
 $('addMathBtn').addEventListener('click', onAddMath);
+$('storyBtn').addEventListener('click', function(){
+  var p = cur(); if (!p) return;
+  p.math.stories = !p.math.stories; save(); renderHome();
+  setMsg($('setMsg'), p.math.stories ? 'Story problems are on! 📖' : 'Story problems are off.', 'good');
+});
 twoTap($('mathClearBtn'), '🧹 Clear all math', 'Tap again to clear all math facts', function(){
   var p = cur(); if (!p) return;
   p.math.items = []; p.math.sets = []; save(); renderHome();
