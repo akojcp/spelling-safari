@@ -151,6 +151,8 @@ details.past>summary{cursor:pointer;list-style:none;min-height:52px;padding:8px 
 details.past>summary::-webkit-details-marker{display:none}
 details.past[open]>summary{border-bottom:2px solid var(--line)}
 .past-count{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.past-title{display:flex;flex-direction:column;min-width:0}
+.past-preview{font-weight:400;font-size:.95rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .past-body{padding:12px 14px;display:flex;flex-direction:column;gap:12px}
 .chip.static{padding-right:12px}
 details.card>summary::after{content:"▾";margin-left:auto;color:var(--muted)}
@@ -350,6 +352,7 @@ details[open].card>summary::after{content:"▴"}
   <div class="card" id="pastCard" hidden>
     <h2>📚 Past lists</h2>
     <p class="hint">Old lists are saved here when you tap “Start a new list”. Tap one to see its words.</p>
+    <button id="reviewBtn" class="btn btn-sun" type="button">🔁 Play using all past lists</button>
     <div id="pastLists" class="stack"></div>
     <p id="pastMsg" class="msg" aria-live="polite"></p>
   </div>
@@ -552,9 +555,20 @@ function goHome(){
   setMsg($('homeMsg'), ''); setMsg($('copyMsg'), ''); $('copyFallback').hidden = true;
   renderHome(); show('home');
 }
+function previewWords(words){
+  var t = words.map(function(w){ return w.w; }).join(', ');
+  return t.length > 22 ? t.slice(0, 20).replace(/[,\s]+$/, '') + '…' : t;
+}
+function reviewPool(p){
+  var seen = {}, out = [];
+  p.pastLists.forEach(function(l){ l.words.forEach(function(w){ if (!seen[w.w]){ seen[w.w] = 1; out.push(w); } }); });
+  return out;
+}
 function renderPast(p){
   var box = $('pastLists'); box.replaceChildren();
   $('pastCard').hidden = !p.pastLists.length;
+  var n = reviewPool(p).length;
+  $('reviewBtn').textContent = '🔁 Play using all past lists (' + plural(n, 'word') + ')';
   p.pastLists.forEach(function(l){
     var m = l.words.filter(function(w){ return w.mastered; }).length;
     var chips = h('div', { class: 'chips' });
@@ -574,7 +588,9 @@ function renderPast(p){
       setMsg($('pastMsg'), 'Deleted that list.', 'good');
     });
     box.append(h('details', { class: 'past' },
-      h('summary', null, h('span', null, '📅 Week of ' + fmtDate(l.started)), h('span', { class: 'past-count' }, m + '/' + l.words.length + ' 🌸 · ⭐ ' + l.stars)),
+      h('summary', null,
+        h('span', { class: 'past-title' }, h('span', null, '📅 Week of ' + fmtDate(l.started)), h('span', { class: 'past-preview' }, previewWords(l.words))),
+        h('span', { class: 'past-count' }, m + '/' + l.words.length + ' 🌸 · ⭐ ' + l.stars)),
       h('div', { class: 'past-body' }, chips, h('div', { class: 'tools' }, useBtn, delBtn))));
   });
 }
@@ -1067,11 +1083,25 @@ function startRound(){
   T = null;
   show('play'); nextQuestion();
 }
+// Review: up to 10 words from all past lists. Each starts at "hear it, spell it"; one right answer clears it,
+// a miss sends it back through the easier question types. Misses are remembered on the saved word.
+var REVIEW_SIZE = 10;
+function startReview(){
+  var p = cur(); if (!p) return;
+  var pool = reviewPool(p);
+  if (!pool.length){ setMsg($('homeMsg'), 'There are no past lists yet. They appear here after you tap “Start a new list”.', 'warn'); return; }
+  var hard = shuffle(pool.filter(function(w){ return w.misses > 0; })).sort(function(a, b){ return b.misses - a.misses; }).slice(0, Math.ceil(REVIEW_SIZE / 2));
+  var rest = shuffle(pool.filter(function(w){ return hard.indexOf(w) < 0; }));
+  var picked = shuffle(hard.concat(rest).slice(0, REVIEW_SIZE)).map(function(w){ return { w: w.w, streak: 2, misses: 0, mastered: false, src: w }; });
+  G = { player: p, review: true, maxTurns: 26, queue: picked.slice(), words: picked, turn: 0, right: 0, oops: 0, stars: 0, streak: 0, missed: [], cur: null, qid: 0, answered: false, spell: null };
+  T = null;
+  show('play'); nextQuestion();
+}
 function remainingNeed(){ return G.words.reduce(function(s, w){ return s + (w.mastered ? 0 : 3 - w.streak); }, 0); }
 function updateTopBar(){
   var p = cur(); if (!p) return;
   var pct;
-  if (G){ var total = Math.min(MAX_TURNS, G.turn + remainingNeed()); pct = total ? Math.round(G.turn / total * 100) : 100; }
+  if (G){ var total = Math.min(G.maxTurns || MAX_TURNS, G.turn + remainingNeed()); pct = total ? Math.round(G.turn / total * 100) : 100; }
   else if (T){ pct = Math.round(T.i / T.list.length * 100); }
   else pct = 0;
   $('roundBar').style.width = pct + '%'; $('roundBarWrap').setAttribute('aria-valuenow', pct);
@@ -1079,7 +1109,11 @@ function updateTopBar(){
   var st = G ? G.streak : 0;
   var fp = $('firePill'); fp.textContent = '🔥 ' + st; fp.classList.toggle('cold', st < 3); fp.hidden = !G;
 }
-function reinsert(w, idx){ G.queue.splice(Math.min(idx, G.queue.length), 0, w); }
+function reinsert(w, idx){
+  // In review, a word goes to the back so every word gets its turn before any repeats.
+  if (G.review){ G.queue.push(w); return; }
+  G.queue.splice(Math.min(idx, G.queue.length), 0, w);
+}
 function qHead(title, sub, word){
   var hear = h('button', { class: 'btn btn-sun hear', type: 'button', 'aria-label': 'Hear the word again' }, '🔊');
   hear.addEventListener('click', function(){ sayWord(word, true); });
@@ -1102,8 +1136,9 @@ function sayWord(word, again){
 function nextQuestion(){
   if (!G) return;
   clearGameTimers(); stopNative(); carry = ''; lastLetters = '';
-  if (!G.queue.length || G.turn >= MAX_TURNS){ endRound(); return; }
+  if (!G.queue.length || G.turn >= (G.maxTurns || MAX_TURNS)){ endRound(); return; }
   var w = G.queue.shift();
+  if (G.review) w.asked = true;
   G.cur = w; G.qid++; G.answered = false; G.spell = null; keyHandler = null;
   updateTopBar();
   var stage = $('stage'); stage.replaceChildren();
@@ -1260,6 +1295,7 @@ function answer(ok){
     showCorrect(w, before, gain);
   } else {
     w.streak = 0; w.misses++; G.streak = 0; G.oops++;
+    if (w.src) w.src.misses++;
     if (G.missed.indexOf(w) < 0) G.missed.push(w);
     reinsert(w, 1);
     save(); updateTopBar();
@@ -1277,10 +1313,10 @@ function showCorrect(w, before, gain){
     h('h2', null, cheer),
     h('p', { class: 'growth', 'aria-label': w.mastered ? w.w + ' is mastered!' : w.w + ' is growing' }, before + ' → ' + growth(w)),
     h('p', { class: 'gain' }, '+' + gain + ' ⭐' + (G.streak >= 3 ? '  🔥 ' + G.streak + ' in a row!' : '')),
-    w.mastered ? h('p', null, '“' + w.w + '” is mastered! 🌸') : null,
+    w.mastered ? h('p', null, G.review ? '“' + w.w + '” remembered! 🌸' : '“' + w.w + '” is mastered! 🌸') : null,
     next));
   next.focus({ preventScroll: true });
-  speak(cheer + (w.mastered ? ' You mastered ' + w.w + '!' : ''));
+  speak(cheer + (w.mastered && !G.review ? ' You mastered ' + w.w + '!' : ''));
   gameTimer(nextQuestion, w.mastered ? 2800 : 2000);
 }
 function showOops(w){
@@ -1306,6 +1342,7 @@ function showOops(w){
 function endRound(){
   var p = G.player, g = G;
   keyHandler = null; stopAllVoice();
+  if (g.review){ endReview(g); return; }
   var m = masteredCount(p), all = m === p.words.length;
   var box = $('doneBox'); box.replaceChildren();
   box.append(h('div', { class: 'owl', 'aria-hidden': 'true' }, all ? '🌸' : '🦉'),
@@ -1328,6 +1365,29 @@ function endRound(){
   show('done');
   confetti(28);
   speak(all ? 'Wow! You mastered every word!' : 'Round complete! You earned ' + plural(g.stars, 'star') + '!');
+}
+function endReview(g){
+  var box = $('doneBox'); box.replaceChildren();
+  var asked = g.words.filter(function(w){ return w.asked; });
+  var firstTry = asked.filter(function(w){ return g.missed.indexOf(w) < 0; }).length;
+  box.append(h('div', { class: 'owl', 'aria-hidden': 'true' }, '🔁'),
+    h('h1', null, 'Review complete! 🎉'),
+    h('p', { class: 'prog-text' }, 'You remembered ' + firstTry + ' of ' + plural(asked.length, 'word') + ' on the first try.'),
+    h('div', { class: 'stats' },
+      h('div', { class: 'stat' }, h('b', null, g.right), h('span', null, '✅ right')),
+      h('div', { class: 'stat' }, h('b', null, g.oops), h('span', null, '💪 oops')),
+      h('div', { class: 'stat' }, h('b', null, '+' + g.stars), h('span', null, '⭐ stars'))));
+  if (g.missed.length){
+    var chips = h('div', { class: 'chips', style: 'justify-content:center' });
+    g.missed.forEach(function(w){ chips.append(h('span', { class: 'chip static' }, w.w)); });
+    box.append(h('div', { class: 'card' }, h('h2', null, 'Practice these more'), chips));
+  }
+  box.append(h('div', { class: 'done-actions' },
+    h('button', { class: 'btn btn-sun big', type: 'button', onclick: startReview }, '🔁 Review more'),
+    h('button', { class: 'btn btn-ghost big', type: 'button', onclick: goHome }, '📝 My words')));
+  G = null;
+  show('done'); confetti(28);
+  speak('Review complete! You remembered ' + firstTry + ' of ' + plural(asked.length, 'word') + ' on the first try!');
 }
 function showAllMastered(){
   var p = cur();
@@ -1588,6 +1648,7 @@ $('newName').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.
 $('switchBtn').addEventListener('click', function(){ cancelSpeech(); renderWho(); });
 $('playBtn').addEventListener('click', startRound);
 $('typeBtn').addEventListener('click', startTyping);
+$('reviewBtn').addEventListener('click', startReview);
 $('addWordsBtn').addEventListener('click', onAddWords);
 $('copyBtn').addEventListener('click', copyList);
 twoTap($('clearBtn'), '🧹 Start a new list', 'Tap again: save this list and start fresh', function(){
