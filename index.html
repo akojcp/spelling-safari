@@ -255,6 +255,67 @@ details[open].card>summary::after{content:"▴"}
 .stat span{font-size:.95rem;color:var(--muted)}
 .done-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
+/* Math */
+.subject-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:4px}
+.seg{appearance:none;border:0;background:transparent;min-height:52px;border-radius:16px;font-size:1.15rem;font-weight:600;cursor:pointer;color:var(--muted)}
+.seg[aria-pressed="true"]{background:var(--leaf);color:var(--leaf-ink);box-shadow:0 3px 0 var(--leaf-deep)}
+.seg:focus-visible,.tt-btn:focus-visible,.nkey:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.play-row.solo{grid-template-columns:1fr}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:2px solid var(--line);border-radius:18px;padding:8px 10px 8px 14px;background:var(--bg)}
+.set-row.on{border-color:var(--leaf);background:var(--leaf-soft)}
+.set-name{display:flex;flex-direction:column;min-width:0;font-weight:600}
+.set-name small{font-weight:400;color:var(--muted);font-size:.9rem}
+.set-btns{display:flex;gap:8px;flex-wrap:wrap}
+.times-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.tt-btn{appearance:none;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-size:1.15rem;font-weight:600;cursor:pointer;color:var(--ink);font-family:inherit}
+.tt-btn.on{background:var(--sky-soft);border-color:var(--sky)}
+.tt-btn.done{background:var(--leaf-soft);border-color:var(--leaf)}
+.tt-btn.armed{background:var(--oops-soft);border-color:var(--oops);color:var(--oops-ink);font-size:.85rem}
+.tt-wrap{overflow-x:auto}
+.tt-map{display:grid;grid-template-columns:repeat(11,minmax(22px,1fr));gap:3px;min-width:270px;font-variant-numeric:tabular-nums}
+.tt-h,.tt-c{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:6px;font-size:.72rem}
+.tt-h{font-weight:700;color:var(--muted)}
+.tt-c.lvl0,.tt-key.lvl0{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.tt-c.lvl0{opacity:.55}
+.tt-c.lvl1,.tt-key.lvl1{background:var(--card);border:2px solid var(--sky);color:var(--ink)}
+.tt-c.lvl2,.tt-key.lvl2{background:var(--sky-soft);color:var(--ink)}
+.tt-c.lvl3,.tt-key.lvl3{background:var(--leaf);color:var(--leaf-ink);font-weight:700}
+.tt-key{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin:0 3px 0 8px}
+.problem{font-size:2.6rem;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;position:relative;line-height:1.25}
+.q-mark{color:var(--sky)}
+.num-ans{display:inline-block;min-width:1.6em;border-bottom:4px solid var(--muted);color:var(--muted)}
+.num-ans.has{border-bottom-color:var(--sky);color:var(--ink)}
+.problem.shake{animation:shake .3s ease}
+.choices.num .choice{font-size:2.1rem}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:380px;align-self:center}
+.nkey{appearance:none;min-height:56px;border-radius:14px;border:1px solid var(--line);border-bottom:4px solid var(--line);background:var(--key);color:var(--key-ink);font-size:1.6rem;font-weight:600;cursor:pointer;font-family:inherit}
+.nkey.fn{font-size:1.1rem;color:var(--muted)}
+.nkey:active{transform:translateY(2px)}
+.build-area{min-height:136px;display:flex;align-items:flex-end;justify-content:center;background:var(--bg);border:2px dashed var(--line);border-radius:18px;padding:10px}
+.blocks{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;justify-content:center}
+.rod{width:18px;height:110px;border-radius:4px;border:2px solid var(--sky-deep);background:repeating-linear-gradient(to bottom,var(--sky) 0 9px,var(--sky-deep) 9px 11px)}
+.cubes{display:grid;grid-template-columns:repeat(2,18px);gap:3px;align-content:end}
+.cube{width:18px;height:18px;border-radius:4px;background:var(--sun);border:2px solid var(--sun-deep)}
+.flat{width:110px;height:110px;border-radius:4px;border:2px solid var(--leaf-deep);background-color:var(--leaf);background-image:linear-gradient(var(--leaf-deep) 1px,transparent 1px),linear-gradient(90deg,var(--leaf-deep) 1px,transparent 1px);background-size:10.6px 10.6px}
+.blocks-empty{color:var(--muted);font-size:1rem;align-self:center;text-align:center}
+.build-count{text-align:center;font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums}
+.build-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+.build-add{min-height:60px}
+.explain{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.explain-text{font-size:1.15rem;font-weight:500}
+.frames{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.tf{display:grid;grid-template-columns:repeat(5,26px);grid-auto-rows:26px;gap:3px;padding:4px;border:2px solid var(--oops);border-radius:8px;background:var(--card)}
+.tc{border-radius:50%;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+.tc.on{background:var(--sky);border:2px solid var(--sky-deep)}
+.tc.on.b{background:var(--sun);border-color:var(--sun-deep)}
+.tc.on.x{background:var(--sky-soft);border-color:var(--sky)}
+.tc.x::after{content:"✕";color:var(--oops-deep)}
+.dot-grid{display:grid;gap:4px;max-width:100%}
+.dg{width:16px;height:16px;border-radius:50%;background:var(--sky)}
+.hops{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-size:1.2rem;font-weight:600}
+.hop-n{background:var(--card);border:2px solid var(--sky);border-radius:12px;padding:4px 10px;color:var(--ink)}
+@media (max-width:380px){ .problem{font-size:2.1rem} .tf{grid-template-columns:repeat(5,22px);grid-auto-rows:22px} .nkey{min-height:52px} .rod{height:96px} .flat{width:96px;height:96px;background-size:9.2px 9.2px} }
+
 /* Confetti */
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
 .cf{position:absolute;top:-48px;animation:fall 1.9s ease-in forwards}
@@ -316,19 +377,23 @@ details[open].card>summary::after{content:"▴"}
     <div class="who"><span class="owl sm" aria-hidden="true">🦉</span><h1 id="homeTitle">Hi!</h1></div>
     <button id="switchBtn" class="btn btn-ghost small" type="button">👥 Switch player</button>
   </header>
+  <div class="subject-switch" role="group" aria-label="Subject">
+    <button id="subSpell" class="seg" type="button" aria-pressed="true">🔤 Spelling</button>
+    <button id="subMath" class="seg" type="button" aria-pressed="false">🔢 Math</button>
+  </div>
 
   <div class="card">
     <p id="progText" class="prog-text"></p>
     <div class="bar" role="progressbar" aria-label="Words mastered" id="progBarWrap" aria-valuemin="0" aria-valuemax="100"><div id="progBar" class="bar-fill"></div></div>
   </div>
 
-  <div class="play-row">
+  <div class="play-row" id="playRow">
     <button id="playBtn" class="btn btn-primary big" type="button">▶️ Play!</button>
-    <button id="typeBtn" class="btn btn-sky big" type="button">⌨️ Typing practice</button>
+    <button id="typeBtn" class="btn btn-sky big" type="button" data-subject="spell">⌨️ Typing practice</button>
   </div>
   <p id="homeMsg" class="msg" aria-live="polite"></p>
 
-  <div class="card">
+  <div class="card" data-subject="spell">
     <h2>Add this week's words</h2>
     <div class="photo-row">
       <label class="btn btn-sun" for="camIn">📷 Take photo</label>
@@ -345,7 +410,7 @@ details[open].card>summary::after{content:"▴"}
     <p id="addMsg" class="msg" aria-live="polite"></p>
   </div>
 
-  <div class="card">
+  <div class="card" data-subject="spell">
     <h2>Word list</h2>
     <p class="legend">🌰 new · 🌱 growing · 🌿 almost · 🌸 mastered</p>
     <div id="wordChips" class="chips"></div>
@@ -363,6 +428,32 @@ details[open].card>summary::after{content:"▴"}
     <button id="reviewBtn" class="btn btn-sun" type="button">🔁 Play using all past lists</button>
     <div id="pastLists" class="stack"></div>
     <p id="pastMsg" class="msg" aria-live="polite"></p>
+  </div>
+
+  <div class="card" data-subject="math" hidden>
+    <h2>Pick what to practice</h2>
+    <p class="hint">Tap ➕ Add to put a set of facts into practice. Each fact needs 3 right in a row to bloom 🌸.</p>
+    <div id="mathSets" class="stack"></div>
+    <h3 class="lbl">✖️ Times tables</h3>
+    <div id="timesRow" class="times-row"></div>
+    <p id="setMsg" class="msg" aria-live="polite"></p>
+  </div>
+
+  <div class="card" data-subject="math" hidden>
+    <h2>Problems from homework</h2>
+    <label for="mathText" class="lbl">Type or paste problems</label>
+    <textarea id="mathText" class="text-in" placeholder="36 + 47, 52 - 18, 6 x 7, 12 / 3" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea>
+    <button id="addMathBtn" class="btn btn-primary" type="button">➕ Add problems</button>
+    <p id="mathMsg" class="msg" aria-live="polite"></p>
+    <div id="mathChips" class="chips"></div>
+    <div class="tools"><button id="mathClearBtn" class="btn btn-ghost small" type="button">🧹 Clear all math</button></div>
+  </div>
+
+  <div class="card" data-subject="math" hidden>
+    <h2>🗺️ Times-table map</h2>
+    <p id="ttCount" class="prog-text"></p>
+    <div class="tt-wrap"><div id="ttMap" class="tt-map" role="img"></div></div>
+    <p class="legend"><span class="tt-key lvl3"></span> mastered <span class="tt-key lvl2"></span> growing <span class="tt-key lvl1"></span> practicing <span class="tt-key lvl0"></span> not added yet</p>
   </div>
 
   <p class="privacy">🔒 Words and progress stay on this device. Only a photo you scan is sent, and only to read the words.</p>
@@ -453,7 +544,8 @@ function sanitizePlayer(p){
   var name = cleanName(p.name); if (!name) return null;
   var past = Array.isArray(p.pastLists) ? p.pastLists.map(sanitizeList).filter(Boolean).slice(0, MAX_PAST) : [];
   return { id: (typeof p.id === 'string' && p.id) ? p.id.slice(0, 40) : uid(), name: name, words: sanitizeWords(p.words), stars: clampInt(p.stars, 0, 1e7),
-           listStarted: clampInt(p.listStarted, 0, 9e15) || null, pastLists: past };
+           listStarted: clampInt(p.listStarted, 0, 9e15) || null, pastLists: past,
+           subject: p.subject === 'math' ? 'math' : 'spell', math: sanitizeMath(p.math) };
 }
 // Moves the current list into Past lists (newest first). Returns false if there was nothing to save.
 function archiveCurrent(p){
@@ -488,6 +580,9 @@ function save(){
 }
 function cur(){ for (var i = 0; i < store.players.length; i++) if (store.players[i].id === store.current) return store.players[i]; return null; }
 function masteredCount(p){ return p.words.filter(function(w){ return w.mastered; }).length; }
+function isMath(p){ return !!p && p.subject === 'math'; }
+function deckItems(p){ return isMath(p) ? p.math.items : p.words; }
+function starsOf(p){ return isMath(p) ? p.math.stars : p.stars; }
 function growth(w){ return w.mastered ? '🌸' : w.streak >= 2 ? '🌿' : w.streak === 1 ? '🌱' : '🌰'; }
 
 /* ---------- two-tap confirm ---------- */
@@ -521,7 +616,8 @@ function renderWho(){
 function playerRow(p){
   var row = h('div', { class: 'player-row' });
   var main = h('button', { class: 'btn player-btn', type: 'button', onclick: function(){ store.current = p.id; save(); goHome(); } },
-    h('span', { class: 'pname', text: p.name }), h('span', { class: 'pcount', text: '(' + masteredCount(p) + '/' + p.words.length + ')' }));
+    h('span', { class: 'pname', text: p.name }), h('span', { class: 'pcount', text: '(' + masteredCount(p) + '/' + p.words.length + ')' +
+      (p.math.items.length ? ' · 🔢 ' + p.math.items.filter(function(x){ return x.mastered; }).length + '/' + p.math.items.length : '') }));
   var edit = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Change name for ' + p.name, onclick: startEdit }, '✏️');
   var del = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Delete ' + p.name });
   twoTap(del, '🗑️', 'Tap again', function(){
@@ -550,7 +646,7 @@ function addPlayer(){
   var inp = $('newName'), n = cleanName(inp.value), msg = $('whoMsg');
   if (!n){ setMsg(msg, 'Type a name first (up to 16 letters).', 'warn'); inp.focus(); return; }
   if (nameTaken(n)){ setMsg(msg, 'There is already a player called ' + n + '.', 'warn'); return; }
-  var p = { id: uid(), name: n, words: [], stars: 0, listStarted: null, pastLists: [] };
+  var p = { id: uid(), name: n, words: [], stars: 0, listStarted: null, pastLists: [], subject: 'spell', math: sanitizeMath(null) };
   store.players.push(p); store.current = p.id; save();
   inp.value = ''; setMsg(msg, '');
   goHome();
@@ -604,12 +700,18 @@ function renderPast(p){
 }
 function renderHome(){
   var p = cur(); if (!p) return;
-  renderPast(p); setMsg($('pastMsg'), '');
+  var math = isMath(p);
   $('homeTitle').textContent = 'Hi, ' + p.name + '!';
-  var m = masteredCount(p), n = p.words.length;
-  $('progText').textContent = m + ' of ' + n + ' mastered · ⭐ ' + p.stars + ' stars';
+  $('subSpell').setAttribute('aria-pressed', math ? 'false' : 'true');
+  $('subMath').setAttribute('aria-pressed', math ? 'true' : 'false');
+  document.querySelectorAll('[data-subject]').forEach(function(el){ el.hidden = el.getAttribute('data-subject') !== (math ? 'math' : 'spell'); });
+  $('playRow').classList.toggle('solo', math);
+  var items = deckItems(p), m = items.filter(function(w){ return w.mastered; }).length, n = items.length;
+  $('progText').textContent = m + ' of ' + n + (math ? ' math facts' : '') + ' mastered · ⭐ ' + starsOf(p) + ' stars';
   var pct = n ? Math.round(m / n * 100) : 0;
   $('progBar').style.width = pct + '%'; $('progBarWrap').setAttribute('aria-valuenow', pct);
+  if (math){ $('pastCard').hidden = true; renderMathHome(p); return; }
+  renderPast(p); setMsg($('pastMsg'), '');
   var box = $('wordChips'); box.replaceChildren();
   if (!n) box.append(h('p', { class: 'hint', text: "No words yet. Add this week's list above." }));
   p.words.forEach(function(w){
@@ -811,7 +913,7 @@ function lettersFrom(t){
 }
 function voiceTranscript(t){
   var S = G && G.spell; if (!S || G.answered) return;
-  var letters = (carry + lettersFrom(t));
+  var letters = S.parse ? S.parse(t) : (carry + lettersFrom(t));
   lastLetters = letters;
   S.setAnswer(letters.slice(0, S.word.length + 3), true);
   clearTimeout(pauseTimer);
@@ -857,7 +959,7 @@ function nativeStart(){
     };
     r.start();
     setMicUI('on');
-    micStatus('Listening… say each letter, like “C… A… T”.');
+    micStatus(listenHint());
     return true;
   } catch(e){ rec = null; listenWanted = false; return false; }
 }
@@ -872,7 +974,7 @@ function resumeVoice(){
   if (!G || !G.spell || G.answered || voiceOff || preferTyping || !micArmed) return;
   if (dict && !dictDead && dictState !== 'idle'){
     dictIgnoreUntil = Date.now() + 350; dictFinal = ''; dictPartial = '';
-    micStatus('Listening… say each letter, like “C… A… T”.'); setMicUI('on');
+    micStatus(listenHint()); setMicUI('on');
     return;
   }
   if (dict && !dictDead){ micStatus('Tap 🎤 and say the letters.'); return; }
@@ -903,7 +1005,7 @@ function micTap(){
     try { p = dict.start(); } catch(e){ p = Promise.reject({ code: 'upstream_error' }); }
     carry = G.spell.answer || ''; lastLetters = carry; dictFinal = ''; dictPartial = ''; dictIgnoreUntil = Date.now() + 150;
     micStatus('Getting the microphone ready…');
-    Promise.resolve(p).then(function(){ dictIgnoreUntil = Date.now(); if (G && G.spell) micStatus('Listening… say each letter, like “C… A… T”.'); setMicUI('on'); }, function(e){
+    Promise.resolve(p).then(function(){ dictIgnoreUntil = Date.now(); if (G && G.spell) micStatus(listenHint()); setMicUI('on'); }, function(e){
       var c = e && e.code;
       if (c === 'not_granted' || c === 'unavailable'){ dictDead = true; if (!nativeStart()) voiceUnavailable('blocked'); }
       else if (c === 'dismissed'){ micStatus('Tap 🎤 when you are ready.'); }
@@ -922,12 +1024,14 @@ function voiceUnavailable(reason){
         : reason === 'network' ? "Listening needs the internet right now, so let's use the keyboard! ⌨️"
         : reason === 'missing' ? "This browser can't listen for letters, so let's use the keyboard! ⌨️"
         : "The microphone isn't turned on for this page, so let's use the keyboard! ⌨️";
+  if (G && G.spell && G.spell.padName) t = t.replace('the keyboard', 'the ' + G.spell.padName).replace('listen for letters', 'listen');
   if (G && G.spell) G.spell.voiceGone(t);
 }
+function listenHint(){ return (G && G.spell && G.spell.listenHint) || 'Listening… say each letter, like “C… A… T”.'; }
 function setMicUI(state){
   var b = G && G.spell && G.spell.micBtn; if (!b) return;
   b.classList.toggle('on', state === 'on');
-  b.textContent = state === 'on' ? '🎤 Listening…' : state === 'starting' ? '🎤 Starting…' : '🎤 Say the letters';
+  b.textContent = state === 'on' ? '🎤 Listening…' : state === 'starting' ? '🎤 Starting…' : (G.spell.micLabel || '🎤 Say the letters');
   b.setAttribute('aria-pressed', state === 'on' ? 'true' : 'false');
 }
 function micStatus(t){ var s = G && G.spell && G.spell.statusEl; if (s) s.textContent = t || ''; }
@@ -1083,11 +1187,12 @@ function clearGameTimers(){ gameTimers.forEach(clearTimeout); gameTimers = []; c
 
 function startRound(){
   var p = cur(); if (!p) return;
-  if (!p.words.length){ setMsg($('homeMsg'), 'Add some words first! ✏️ Take a photo of the list or type the words below.', 'warn'); return; }
-  var pool = p.words.filter(function(w){ return !w.mastered; });
+  var items = deckItems(p);
+  if (!items.length){ setMsg($('homeMsg'), isMath(p) ? 'Pick some facts to practice first! Tap ➕ Add on a set below.' : 'Add some words first! ✏️ Take a photo of the list or type the words below.', 'warn'); return; }
+  var pool = items.filter(function(w){ return !w.mastered; });
   if (!pool.length){ showAllMastered(); return; }
   var picked = shuffle(pool).sort(function(a, b){ return b.misses - a.misses; }).slice(0, 8);
-  G = { player: p, queue: picked.slice(), words: picked, turn: 0, right: 0, oops: 0, stars: 0, streak: 0, missed: [], cur: null, qid: 0, answered: false, spell: null };
+  G = { player: p, math: isMath(p), queue: picked.slice(), words: picked, turn: 0, right: 0, oops: 0, stars: 0, streak: 0, missed: [], cur: null, qid: 0, answered: false, spell: null };
   T = null;
   show('play'); nextQuestion();
 }
@@ -1117,7 +1222,7 @@ function updateTopBar(){
   else if (T){ pct = Math.round(T.i / T.list.length * 100); }
   else pct = 0;
   $('roundBar').style.width = pct + '%'; $('roundBarWrap').setAttribute('aria-valuenow', pct);
-  $('starPill').textContent = '⭐ ' + p.stars;
+  $('starPill').textContent = '⭐ ' + (G && G.math ? p.math.stars : p.stars);
   var st = G ? G.streak : 0;
   var fp = $('firePill'); fp.textContent = '🔥 ' + st; fp.classList.toggle('cold', st < 3); fp.hidden = !G;
 }
@@ -1136,6 +1241,7 @@ function sayWord(word, again){
   var qid = G.qid;
   var wasOn = pauseVoice();
   if (!hasTTS){
+    if (G.math) return Promise.resolve();   // the problem is already on screen
     // No voice on this device: flash the word on screen instead.
     var flash = h('p', { class: 'msg warn center' }, '🔇 This device can’t speak. Your word is: ', h('b', null, word));
     $('stage').prepend(flash);
@@ -1155,11 +1261,14 @@ function nextQuestion(){
   updateTopBar();
   var stage = $('stage'); stage.replaceChildren();
   var qt = G.review ? w.qtype : (w.streak <= 0 ? 'pick' : w.streak === 1 ? 'tiles' : 'spell');
-  if (qt === 'pick') renderPick(stage, w);
+  if (G.math){
+    if (qt === 'pick') renderMathPick(stage, w); else if (qt === 'tiles') renderMathBuild(stage, w); else renderMathAnswer(stage, w);
+  }
+  else if (qt === 'pick') renderPick(stage, w);
   else if (qt === 'tiles') renderTiles(stage, w);
   else renderSpell(stage, w);
   try { window.scrollTo(0, 0); } catch(e){}
-  sayWord(w.w, false);
+  sayWord(G.math ? mathSay(w) : w.w, false);
 }
 
 function renderPick(stage, w){
@@ -1269,6 +1378,7 @@ function renderSpell(stage, w){
     }
     if (k === 'enter'){ S.check(); return true; }
     if (k === 'back'){ S.setAnswer(S.answer.slice(0, -1)); carry = S.answer; lastLetters = carry; return true; }
+    if (/^[0-9]$/.test(k)) return true;
     if (S.answer.length >= word.length + 3) return true;
     kb.press(k); S.setAnswer(S.answer + k); carry = S.answer; lastLetters = carry;
     return true;
@@ -1302,7 +1412,8 @@ function answer(ok){
     var before = growth(w);
     w.streak++; G.streak++; G.right++;
     var gain = G.streak >= 3 ? 2 : 1;
-    p.stars += gain; G.stars += gain;
+    if (G.math) p.math.stars += gain; else p.stars += gain;
+    G.stars += gain;
     if (w.streak >= 3){ w.streak = 3; w.mastered = true; } else reinsert(w, 2);
     save(); updateTopBar();
     showCorrect(w, before, gain);
@@ -1313,12 +1424,12 @@ function answer(ok){
     if (G.missed.indexOf(w) < 0) G.missed.push(w);
     reinsert(w, 1);
     save(); updateTopBar();
-    gameTimer(function(){ showOops(w); }, 450);
+    gameTimer(function(){ if (G.math) showMathOops(w); else showOops(w); }, 450);
   }
 }
 function showCorrect(w, before, gain){
   confetti();
-  var cheer = pick(CHEERS);
+  var cheer = pick(G.math ? MATH_CHEERS : CHEERS);
   var stage = $('stage'); G.spell = null;
   var next = h('button', { class: 'btn btn-primary big', type: 'button' }, 'Next ➜');
   next.addEventListener('click', nextQuestion);
@@ -1330,7 +1441,7 @@ function showCorrect(w, before, gain){
     w.mastered ? h('p', null, G.review ? '“' + w.w + '” remembered! 🌸' : '“' + w.w + '” is mastered! 🌸') : null,
     next));
   next.focus({ preventScroll: true });
-  speak(cheer + (w.mastered && !G.review ? ' You mastered ' + w.w + '!' : ''));
+  speak(cheer + (w.mastered && !G.review ? ' You mastered ' + (G.math ? mathPlain(w) : w.w) + '!' : ''));
   gameTimer(nextQuestion, w.mastered ? 2800 : 2000);
 }
 function showOops(w){
@@ -1357,10 +1468,11 @@ function endRound(){
   var p = G.player, g = G;
   keyHandler = null; stopAllVoice();
   if (g.review){ endReview(g); return; }
-  var m = masteredCount(p), all = m === p.words.length;
+  var items = deckItems(p), noun = g.math ? 'fact' : 'word';
+  var m = items.filter(function(w){ return w.mastered; }).length, all = m === items.length;
   var box = $('doneBox'); box.replaceChildren();
   box.append(h('div', { class: 'owl', 'aria-hidden': 'true' }, all ? '🌸' : '🦉'),
-    h('h1', null, all ? 'You mastered every word!' : 'Round complete! 🎉'),
+    h('h1', null, all ? 'You mastered every ' + noun + '!' : 'Round complete! 🎉'),
     h('div', { class: 'stats' },
       h('div', { class: 'stat' }, h('b', null, g.right), h('span', null, '✅ right')),
       h('div', { class: 'stat' }, h('b', null, g.oops), h('span', null, '💪 oops')),
@@ -1371,14 +1483,14 @@ function endRound(){
     still.forEach(function(w){ chips.append(h('span', { class: 'chip', style: 'padding-right:12px' }, growth(w) + ' ' + w.w)); });
     box.append(h('div', { class: 'card' }, h('h2', null, 'Practice these more'), chips));
   }
-  box.append(h('p', { class: 'prog-text' }, '🌸 ' + m + ' of ' + p.words.length + ' words mastered'));
+  box.append(h('p', { class: 'prog-text' }, '🌸 ' + m + ' of ' + plural(items.length, noun) + ' mastered'));
   var again = all ? h('button', { class: 'btn btn-primary big', type: 'button', onclick: playAgainReset }, '🌸 Play again')
                   : h('button', { class: 'btn btn-primary big', type: 'button', onclick: startRound }, '▶️ Keep playing');
-  box.append(h('div', { class: 'done-actions' }, again, h('button', { class: 'btn btn-ghost big', type: 'button', onclick: goHome }, '📝 My words')));
+  box.append(h('div', { class: 'done-actions' }, again, h('button', { class: 'btn btn-ghost big', type: 'button', onclick: goHome }, g.math ? '🏠 Home' : '📝 My words')));
   G = null;
   show('done');
   confetti(28);
-  speak(all ? 'Wow! You mastered every word!' : 'Round complete! You earned ' + plural(g.stars, 'star') + '!');
+  speak(all ? 'Wow! You mastered every ' + noun + '!' : 'Round complete! You earned ' + plural(g.stars, 'star') + '!');
 }
 function endReview(g){
   var box = $('doneBox'); box.replaceChildren();
@@ -1404,18 +1516,18 @@ function endReview(g){
   speak('Review complete! You remembered ' + firstTry + ' of ' + plural(asked.length, 'word') + ' on the first try!');
 }
 function showAllMastered(){
-  var p = cur();
+  var p = cur(), noun = isMath(p) ? 'fact' : 'word';
   var box = $('doneBox'); box.replaceChildren();
-  box.append(h('div', { class: 'owl', 'aria-hidden': 'true' }, '🌸'), h('h1', null, 'Every word is mastered!'),
-    h('p', { class: 'prog-text' }, 'All ' + plural(p.words.length, 'word') + ' have bloomed. Play again to practice them from the start.'),
+  box.append(h('div', { class: 'owl', 'aria-hidden': 'true' }, '🌸'), h('h1', null, 'Every ' + noun + ' is mastered!'),
+    h('p', { class: 'prog-text' }, 'All ' + plural(deckItems(p).length, noun) + ' have bloomed. Play again to practice them from the start' + (isMath(p) ? ', or add a new set.' : '.')),
     h('div', { class: 'done-actions' },
       h('button', { class: 'btn btn-primary big', type: 'button', onclick: playAgainReset }, '🌸 Play again'),
-      h('button', { class: 'btn btn-ghost big', type: 'button', onclick: goHome }, '📝 My words')));
+      h('button', { class: 'btn btn-ghost big', type: 'button', onclick: goHome }, isMath(p) ? '🏠 Home' : '📝 My words')));
   show('done'); confetti(20);
 }
 function playAgainReset(){
   var p = cur(); if (!p) return;
-  p.words.forEach(function(w){ w.streak = 0; w.mastered = false; });
+  deckItems(p).forEach(function(w){ w.streak = 0; w.mastered = false; });
   save(); startRound();
 }
 
@@ -1459,6 +1571,441 @@ function typingDone(){
   speak('Great typing! You earned ' + plural(t.stars, 'star') + '!');
 }
 
+/* ---------- MATH ---------- */
+var OPS = ['+', '−', '×', '÷'];
+var OP_WORD = { '+': 'plus', '−': 'minus', '×': 'times', '÷': 'divided by' };
+var MATH_CHEERS = ['Great job!', 'You got it!', 'Math whiz!', 'Way to go!', 'Super!', 'Fantastic!', 'Nailed it!', "You're a math star!", 'Hooray!'];
+var MATH_SETS = [
+  { id: 'add10',   icon: '➕', name: 'Adding within 10',       hint: '3 + 4, 2 + 6…' },
+  { id: 'doubles', icon: '👯', name: 'Doubles',                 hint: '6 + 6, 8 + 8…' },
+  { id: 'make10',  icon: '🔟', name: 'Make 10',                 hint: '3 + 7, 6 + 4…' },
+  { id: 'add20',   icon: '➕', name: 'Adding within 20',       hint: '8 + 7, 9 + 6…' },
+  { id: 'sub10',   icon: '➖', name: 'Subtracting within 10',  hint: '9 − 4, 7 − 3…' },
+  { id: 'sub20',   icon: '➖', name: 'Subtracting within 20',  hint: '15 − 7, 13 − 8…' },
+  { id: 'two',     icon: '💯', name: '2-digit adding & subtracting', hint: '36 + 47, 52 − 18…' }
+];
+var TIMES = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+var SET_IDS = MATH_SETS.map(function(s){ return s.id; }).concat(TIMES.map(function(n){ return 'x' + n; }));
+
+function calc(a, op, b){ return op === '+' ? a + b : op === '−' ? a - b : op === '×' ? a * b : (b ? a / b : NaN); }
+function makeMathItem(a, op, b, set){
+  a = Number(a); b = Number(b);
+  if (OPS.indexOf(op) < 0 || !isFinite(a) || !isFinite(b) || a < 0 || b < 0 || a > 999 || b > 999) return null;
+  var ans = calc(a, op, b);
+  if (!isFinite(ans) || ans < 0 || ans !== Math.floor(ans) || ans > 1000) return null;
+  return { w: a + ' ' + op + ' ' + b, a: a, op: op, b: b, ans: ans, set: set || 'custom', streak: 0, misses: 0, mastered: false };
+}
+function sanitizeMath(m){
+  m = (m && typeof m === 'object') ? m : {};
+  var items = [], seen = {};
+  (Array.isArray(m.items) ? m.items : []).forEach(function(it){
+    if (!it || typeof it !== 'object') return;
+    var x = makeMathItem(clampInt(it.a, 0, 999), it.op, clampInt(it.b, 0, 999), typeof it.set === 'string' ? it.set.slice(0, 12) : 'custom');
+    if (!x || seen[x.w]) return;
+    seen[x.w] = 1;
+    var st = clampInt(it.streak, 0, 3);
+    x.mastered = !!it.mastered || st >= 3; x.streak = x.mastered ? 3 : st; x.misses = clampInt(it.misses, 0, 99999);
+    items.push(x);
+  });
+  var sets = [];
+  (Array.isArray(m.sets) ? m.sets : []).forEach(function(id){ if (SET_IDS.indexOf(id) >= 0 && sets.indexOf(id) < 0) sets.push(id); });
+  return { items: items, sets: sets, stars: clampInt(m.stars, 0, 1e7) };
+}
+function genSet(id){
+  var out = [], a, b, c;
+  if (id === 'add10')   for (a = 1; a <= 5; a++) for (b = a; a + b <= 10; b++) out.push([a, '+', b]);
+  if (id === 'doubles') for (a = 1; a <= 10; a++) out.push([a, '+', a]);
+  if (id === 'make10')  for (a = 1; a <= 9; a++) out.push([a, '+', 10 - a]);
+  if (id === 'add20')   for (a = 1; a <= 10; a++) for (b = a; b <= 10; b++) if (a + b >= 11) out.push([a, '+', b]);
+  if (id === 'sub10')   for (a = 2; a <= 10; a++) for (b = 1; b < a; b++) out.push([a, '−', b]);
+  if (id === 'sub20')   for (c = 11; c <= 18; c++) for (b = Math.max(2, c - 9); b <= 9; b++) out.push([c, '−', b]);
+  if (id === 'two'){
+    for (var i = 0; i < 6; i++){ a = 11 + rand(59); b = 11 + rand(Math.max(1, 99 - a - 10)); out.push([a, '+', b]); }
+    for (i = 0; i < 6; i++){ a = 30 + rand(70); b = 11 + rand(Math.max(1, a - 20)); out.push([a, '−', b]); }
+  }
+  if (/^x\d+$/.test(id)){ a = Number(id.slice(1)); for (b = 1; b <= 10; b++) out.push([a, '×', b]); }
+  return out;
+}
+function setKeys(p, id){
+  var k = {};
+  if (id === 'two' || id === 'custom') p.math.items.forEach(function(it){ if (it.set === id) k[it.w] = 1; });
+  else genSet(id).forEach(function(t){ k[t[0] + ' ' + t[1] + ' ' + t[2]] = 1; });
+  return k;
+}
+function addMathItems(p, triples, set){
+  var have = {}, added = 0;
+  p.math.items.forEach(function(it){ have[it.w] = 1; });
+  triples.forEach(function(t){
+    var it = makeMathItem(t[0], t[1], t[2], set);
+    if (!it || have[it.w]) return;
+    have[it.w] = 1; p.math.items.push(it); added++;
+  });
+  return added;
+}
+function addSet(p, id){
+  if (p.math.sets.indexOf(id) < 0) p.math.sets.push(id);
+  var n = addMathItems(p, genSet(id), id);
+  save(); renderHome();
+  var name = id[0] === 'x' ? '×' + id.slice(1) + ' table' : MATH_SETS.filter(function(s){ return s.id === id; })[0].name;
+  setMsg($('setMsg'), n ? 'Added ' + plural(n, 'fact') + ' from ' + name + '! Tap ▶️ Play! when you’re ready.' : 'Those facts are already in your practice.', n ? 'good' : 'warn');
+}
+function removeSet(p, id){
+  var keys = setKeys(p, id);
+  p.math.sets = p.math.sets.filter(function(x){ return x !== id; });
+  var keep = {};
+  p.math.sets.forEach(function(o){ var k = setKeys(p, o); for (var x in k) keep[x] = 1; });
+  p.math.items = p.math.items.filter(function(it){ return !(keys[it.w] && !keep[it.w] && it.set !== 'custom'); });
+  save(); renderHome();
+  setMsg($('setMsg'), 'Removed those facts from practice.', 'good');
+}
+function parseProblems(text){
+  var re = /(\d{1,3})\s*([+\-−–xX×*÷\/:])\s*(\d{1,3})/g, m, out = [], bad = 0;
+  while ((m = re.exec(String(text || '')))){
+    var op = m[2];
+    op = op === '+' ? '+' : /[-−–]/.test(op) ? '−' : /[xX×*]/.test(op) ? '×' : '÷';
+    if (makeMathItem(m[1], op, m[3])) out.push([Number(m[1]), op, Number(m[3])]); else bad++;
+  }
+  return { list: out, bad: bad };
+}
+function onAddMath(){
+  var p = cur(); if (!p) return;
+  var ta = $('mathText'), r = parseProblems(ta.value), msg = $('mathMsg');
+  if (!r.list.length){
+    setMsg(msg, r.bad ? 'Answers need to be whole numbers, 0 or more (so not 7 − 9 or 7 ÷ 2). Try other problems.' : 'Type problems like 36 + 47, 52 - 18, 6 x 7 or 12 / 3.', 'warn');
+    return;
+  }
+  var n = addMathItems(p, r.list, 'custom');
+  ta.value = ''; save(); renderHome();
+  var t = n ? 'Added ' + plural(n, 'problem') + '!' : 'Those problems are already in your practice.';
+  if (r.bad) t += ' (Skipped ' + plural(r.bad, 'problem') + ': answers need to be whole numbers, 0 or more.)';
+  setMsg(msg, t, n ? 'good' : 'warn');
+}
+
+/* home */
+function armButton(btn, armedText, onConfirm){
+  if (btn.classList.contains('armed')){ onConfirm(); return; }
+  var old = btn.textContent;
+  btn.classList.add('armed'); btn.textContent = armedText;
+  setTimeout(function(){ if (btn.isConnected){ btn.classList.remove('armed'); btn.textContent = old; } }, 4000);
+}
+function renderMathHome(p){
+  var box = $('mathSets'); box.replaceChildren();
+  MATH_SETS.forEach(function(s){
+    var added = p.math.sets.indexOf(s.id) >= 0;
+    var keys = setKeys(p, s.id), its = p.math.items.filter(function(it){ return keys[it.w]; });
+    var mm = its.filter(function(it){ return it.mastered; }).length;
+    var info = added ? mm + ' of ' + its.length + ' 🌸' : s.hint;
+    var btns = h('div', { class: 'set-btns' });
+    if (!added) btns.append(h('button', { class: 'btn btn-primary small', type: 'button', onclick: function(){ addSet(p, s.id); } }, '➕ Add'));
+    else {
+      if (s.id === 'two') btns.append(h('button', { class: 'btn btn-ghost small', type: 'button', onclick: function(){ addSet(p, 'two'); } }, '➕ 12 more'));
+      var rm = h('button', { class: 'btn btn-ghost small', type: 'button', 'aria-label': 'Remove ' + s.name }, '✓ Added');
+      rm.addEventListener('click', function(){ armButton(rm, 'Tap again to remove', function(){ removeSet(p, s.id); }); });
+      btns.append(rm);
+    }
+    box.append(h('div', { class: 'set-row' + (added ? ' on' : '') },
+      h('span', { class: 'set-name' }, h('span', null, s.icon + ' ' + s.name), h('small', null, info)), btns));
+  });
+  var tr = $('timesRow'); tr.replaceChildren();
+  TIMES.forEach(function(n){
+    var id = 'x' + n, added = p.math.sets.indexOf(id) >= 0;
+    var keys = setKeys(p, id), its = p.math.items.filter(function(it){ return keys[it.w]; });
+    var done = its.length && its.every(function(it){ return it.mastered; });
+    var b = h('button', { class: 'tt-btn' + (added ? ' on' : '') + (done ? ' done' : ''), type: 'button', 'aria-pressed': added ? 'true' : 'false',
+      'aria-label': '×' + n + ' table' + (added ? ', added. Tap twice to remove.' : '') }, (done ? '🌸' : '×') + n);
+    b.addEventListener('click', function(){ if (!added) addSet(p, id); else armButton(b, 'Remove?', function(){ removeSet(p, id); }); });
+    tr.append(b);
+  });
+  var chips = $('mathChips'); chips.replaceChildren();
+  p.math.items.filter(function(it){ return it.set === 'custom'; }).forEach(function(it){
+    chips.append(h('span', { class: 'chip' + (it.mastered ? ' done' : '') },
+      h('span', { 'aria-hidden': 'true', text: growth(it) }), h('span', { class: 'cw', text: it.w }),
+      h('button', { class: 'chip-x', type: 'button', 'aria-label': 'Remove ' + it.w, onclick: function(){
+        p.math.items = p.math.items.filter(function(x){ return x !== it; }); save(); renderHome();
+      } }, '✕')));
+  });
+  renderTTMap(p);
+}
+function renderTTMap(p){
+  var lv = {};
+  p.math.items.forEach(function(it){
+    if (it.op !== '×' || it.a < 1 || it.a > 10 || it.b < 1 || it.b > 10) return;
+    var v = it.mastered ? 3 : it.streak >= 1 ? 2 : 1;
+    [[it.a, it.b], [it.b, it.a]].forEach(function(c){ var k = c[0] + 'x' + c[1]; lv[k] = Math.max(lv[k] || 0, v); });
+  });
+  var g = $('ttMap'); g.replaceChildren();
+  g.append(h('span', { class: 'tt-h corner' }, '×'));
+  for (var c = 1; c <= 10; c++) g.append(h('span', { class: 'tt-h' }, c));
+  var mastered = 0;
+  for (var r = 1; r <= 10; r++){
+    g.append(h('span', { class: 'tt-h' }, r));
+    for (c = 1; c <= 10; c++){
+      var l = lv[r + 'x' + c] || 0; if (l === 3) mastered++;
+      g.append(h('span', { class: 'tt-c lvl' + l, title: r + ' × ' + c + ' = ' + (r * c) }, r * c));
+    }
+  }
+  g.setAttribute('aria-label', 'Times-table map: ' + mastered + ' of 100 facts mastered.');
+  var any = Object.keys(lv).length;
+  $('ttCount').textContent = '🌸 ' + mastered + ' of 100 facts mastered' + (any ? (mastered ? '' : ' · keep playing to fill it in!') : ' · add a times table above to start');
+}
+
+/* speech helpers */
+function mathPlain(w){ return w.a + ' ' + OP_WORD[w.op] + ' ' + w.b; }
+function mathSay(w){ return 'What is ' + mathPlain(w) + '?'; }
+var NUMW = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+  thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fourty: 40,
+  fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+// Returns the last number said, as digits ("" if none). Handles "15", "fifteen", "twenty one", "a hundred and five".
+function numberFrom(t){
+  var toks = String(t || '').toLowerCase().replace(/(\d),(\d)/g, '$1$2').replace(/-/g, ' ').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+  var nums = [], curN = null;
+  function flush(){ if (curN != null){ nums.push(curN); curN = null; } }
+  for (var i = 0; i < toks.length; i++){
+    var tk = toks[i];
+    if (/^\d+$/.test(tk)){ flush(); nums.push(Number(tk)); continue; }
+    if (tk === 'hundred'){ curN = (curN == null ? 1 : curN) * 100; continue; }
+    if (tk === 'a' && toks[i + 1] === 'hundred'){ flush(); continue; }
+    if (tk === 'and' && curN != null && curN >= 100) continue;
+    if (NUMW[tk] !== undefined){
+      var v = NUMW[tk];
+      if (curN == null) curN = v;
+      else if (curN >= 100 && curN % 100 === 0 && v < 100) curN += v;
+      else if (curN >= 20 && curN % 10 === 0 && curN % 100 !== 0 && v < 10) curN += v;
+      else if (curN >= 100 && curN % 10 === 0 && v < 10 && curN % 100 >= 20) curN += v;
+      else { flush(); curN = v; }
+      continue;
+    }
+    flush();
+  }
+  flush();
+  return nums.length ? String(nums[nums.length - 1]) : '';
+}
+
+/* widgets */
+function problemEl(w, ans){ return h('div', { class: 'problem', 'aria-label': mathPlain(w) + ' equals ' + (ans == null ? 'what?' : ans) }, w.w + ' = ', h('span', { class: 'q-mark' }, ans == null ? '?' : ans)); }
+function makeNumpad(onKey){
+  var el = h('div', { class: 'numpad', role: 'group', 'aria-label': 'Number pad' });
+  ['1','2','3','4','5','6','7','8','9','back','0','clear'].forEach(function(k){
+    el.append(h('button', { class: 'nkey' + (k.length > 1 ? ' fn' : ''), type: 'button', 'data-k': k, 'aria-label': k === 'back' ? 'Backspace' : k === 'clear' ? 'Clear' : k }, k === 'back' ? '⌫' : k === 'clear' ? 'Clear' : k));
+  });
+  el.addEventListener('click', function(e){ var b = e.target.closest ? e.target.closest('.nkey') : null; if (b && el.contains(b)) onKey(b.getAttribute('data-k'), true); });
+  return el;
+}
+function mathDistractors(w){
+  var A = w.ans, c = {};
+  function add(v){ if (v >= 0 && v !== A && v <= 1000 && v === Math.floor(v)) c[v] = 1; }
+  add(A + 1); add(A - 1);
+  if (w.op === '+'){ add(Math.abs(w.a - w.b)); add(A + 2); add(A - 2); if (A >= 20){ add(A + 10); add(A - 10); } }
+  if (w.op === '−'){ add(w.a + w.b); add(A + 2); if (A >= 10){ add(A + 10); add(A - 10); } }
+  if (w.op === '×'){ add((w.a + 1) * w.b); add((w.a - 1) * w.b); add(w.a * (w.b + 1)); add(w.a + w.b); }
+  if (w.op === '÷'){ add(A + 2); add(w.b); add(A * 2); }
+  var keys = shuffle(Object.keys(c).map(Number));
+  // prefer the "near miss" ones first
+  var near = keys.filter(function(v){ return Math.abs(v - A) <= Math.max(2, w.b); });
+  var pickd = shuffle(near).slice(0, 2);
+  keys.forEach(function(v){ if (pickd.length < 2 && pickd.indexOf(v) < 0) pickd.push(v); });
+  while (pickd.length < 2) pickd.push(A + pickd.length + 3);
+  return pickd;
+}
+
+/* question types */
+function renderMathPick(stage, w){
+  stage.append(qHead('Pick the answer', 'Tap the right number.', mathSay(w)), problemEl(w));
+  var box = h('div', { class: 'choices num' });
+  shuffle([w.ans].concat(mathDistractors(w))).forEach(function(v){
+    var b = h('button', { class: 'btn choice', type: 'button' }, String(v));
+    b.addEventListener('click', function(){ if (G.answered) return; var ok = v === w.ans; b.classList.add(ok ? 'right' : 'oops'); answer(ok); });
+    box.append(b);
+  });
+  stage.append(box);
+}
+function blocksEl(n){
+  var el = h('div', { class: 'blocks', 'aria-hidden': 'true' });
+  var hund = Math.floor(n / 100), tens = Math.floor((n % 100) / 10), ones = n % 10, i;
+  for (i = 0; i < hund; i++) el.append(h('span', { class: 'flat' }));
+  for (i = 0; i < tens; i++) el.append(h('span', { class: 'rod' }));
+  var cubes = h('span', { class: 'cubes' });
+  for (i = 0; i < ones; i++) cubes.append(h('span', { class: 'cube' }));
+  if (ones) el.append(cubes);
+  if (!n) el.append(h('span', { class: 'blocks-empty' }, 'Tap the buttons to add blocks'));
+  return el;
+}
+function renderMathBuild(stage, w){
+  stage.append(qHead('Build it with blocks', 'Make the answer with tens and ones.', mathSay(w)), problemEl(w));
+  var total = 0, history = [];
+  var area = h('div', { class: 'build-area' }), count = h('p', { class: 'build-count', 'aria-live': 'polite' });
+  var btnRow = h('div', { class: 'build-btns' });
+  var steps = w.ans >= 100 ? [1, 10, 100] : [1, 10];
+  steps.forEach(function(v){
+    var label = v === 1 ? '+1 🟨 one' : v === 10 ? '+10 🟦 ten' : '+100 🟩 hundred';
+    btnRow.append(h('button', { class: 'btn btn-ghost build-add', type: 'button', onclick: function(){ addBlock(v); } }, label));
+  });
+  var undo = h('button', { class: 'btn btn-ghost small', type: 'button', onclick: function(){ if (G.answered || !history.length) return; total -= history.pop(); render(); } }, '↩️ Undo');
+  var reset = h('button', { class: 'btn btn-ghost small', type: 'button', onclick: function(){ if (G.answered) return; total = 0; history = []; render(); } }, '↺ Start over');
+  var check = h('button', { class: 'btn btn-primary check-btn', type: 'button' }, 'Check ✓');
+  var note = h('p', { class: 'mic-status', 'aria-live': 'polite' });
+  function addBlock(v){ if (G.answered || total + v > 1000) return; total += v; history.push(v); render(); }
+  function render(){ area.replaceChildren(blocksEl(total)); count.textContent = '= ' + total; note.textContent = ''; }
+  function doCheck(){ if (G.answered) return; if (!total){ note.textContent = 'Add some blocks first, then tap Check ✓'; return; } answer(total === w.ans); }
+  check.addEventListener('click', doCheck);
+  keyHandler = function(k){ if (k === 'enter'){ doCheck(); return true; } if (k === 'back'){ undo.click(); return true; } return true; };
+  render();
+  stage.append(area, count, btnRow, h('div', { class: 'tools', style: 'justify-content:center' }, undo, reset), check, note);
+}
+function renderMathAnswer(stage, w){
+  var target = String(w.ans);
+  stage.append(qHead('Answer it', 'Say the number or tap it.', mathSay(w)));
+  var prob = h('div', { class: 'problem' });
+  var input = h('input', { id: 'ansInput', class: 'ans-input', type: 'text', inputmode: 'none', autocomplete: 'off', 'aria-label': 'Your answer' });
+  var micBtn = h('button', { class: 'btn btn-ghost mic', type: 'button', 'aria-pressed': 'false' }, '🎤 Say the number');
+  var typeLink = h('button', { class: 'link-btn', type: 'button' }, '🔢 Tap instead');
+  var status = h('p', { class: 'mic-status', 'aria-live': 'polite' });
+  var checkBtn = h('button', { class: 'btn btn-primary check-btn', type: 'button' }, 'Check ✓');
+  var actRow = h('div', { class: 'act-row' }, micBtn, checkBtn);
+  var infoRow = h('div', { class: 'info-row' }, status, typeLink);
+  var S = { word: target, answer: '', micBtn: micBtn, statusEl: status, parse: numberFrom, padName: 'number pad',
+            micLabel: '🎤 Say the number', listenHint: 'Listening… say the answer, like “fifteen”.' };
+  G.spell = S;
+  function renderProb(){
+    prob.replaceChildren(w.w + ' = ', h('span', { class: 'num-ans' + (S.answer ? ' has' : '') }, S.answer || '?'), input);
+    prob.setAttribute('aria-label', mathPlain(w) + ' equals ' + (S.answer || 'what?'));
+    input.value = S.answer;
+  }
+  S.setAnswer = function(a){ S.answer = String(a || '').replace(/\D/g, '').slice(0, 4); renderProb(); };
+  S.check = function(){ if (G.answered) return; if (!S.answer){ status.textContent = 'Type or say the answer first, then tap Check ✓'; return; } stopNative(); dictIgnoreUntil = Infinity; answer(S.answer === target); };
+  function applyMode(){
+    var canVoice = voiceSupported(), typing = !canVoice || preferTyping;
+    micBtn.hidden = typing; actRow.classList.toggle('solo', typing);
+    typeLink.hidden = !canVoice;
+    typeLink.textContent = preferTyping ? '🎤 Say the number instead' : '🔢 Tap instead';
+  }
+  S.voiceGone = function(t){ applyMode(); status.textContent = t; };
+  function onKey(k, fromTap){
+    if (G.answered) return true;
+    if (fromTap && (rec || (dict && dictState !== 'idle' && Date.now() >= dictIgnoreUntil))){
+      if (rec) stopNative(); dictIgnoreUntil = Infinity; setMicUI('off');
+      status.textContent = 'Tapping now. Tap 🎤 to say it instead.';
+    }
+    if (k === 'enter'){ S.check(); return true; }
+    if (k === 'back'){ S.setAnswer(S.answer.slice(0, -1)); return true; }
+    if (k === 'clear'){ S.setAnswer(''); return true; }
+    if (/^[0-9]$/.test(k)){ if (S.answer.length < 4) S.setAnswer(S.answer === '0' ? k : S.answer + k); return true; }
+    return true;
+  }
+  keyHandler = function(k){ return onKey(k, true); };
+  input.addEventListener('input', function(){ S.setAnswer(input.value); });
+  micBtn.addEventListener('click', micTap);
+  typeLink.addEventListener('click', function(){
+    if (preferTyping){ preferTyping = false; applyMode(); micTap(); }
+    else { preferTyping = true; stopAllVoice(); applyMode(); status.textContent = 'Okay! Tap the numbers below. 🔢'; }
+  });
+  checkBtn.addEventListener('click', S.check);
+  renderProb(); applyMode();
+  if (!voiceSupported()) status.textContent = 'Tap the numbers to answer. 🔢';
+  else if (preferTyping) status.textContent = 'Tap the numbers to answer. 🔢';
+  else if (!micArmed) status.textContent = 'Tap 🎤 and say the answer, or tap the numbers.';
+  stage.append(prob, actRow, infoRow, makeNumpad(onKey));
+}
+
+/* picture explanation after a miss */
+function dotGrid(rows, cols, opts){
+  opts = opts || {};
+  var g = h('div', { class: 'dot-grid', style: 'grid-template-columns:repeat(' + cols + ',1fr)', 'aria-hidden': 'true' });
+  for (var i = 0; i < rows * cols; i++){
+    var cls = 'dg';
+    if (opts.colorB != null && i >= opts.colorB) cls += ' b';
+    if (opts.crossFrom != null && i >= opts.crossFrom) cls += ' x';
+    g.append(h('span', { class: cls }));
+  }
+  return g;
+}
+function tenFrames(first, second, mode){
+  // mode 'add': `first` blue dots then `second` yellow. mode 'sub': `first` dots, the last `second` crossed out.
+  var total = mode === 'add' ? first + second : first;
+  var wrap = h('div', { class: 'frames', 'aria-hidden': 'true' });
+  var nFrames = Math.max(1, Math.ceil(total / 10));
+  for (var f = 0; f < nFrames; f++){
+    var fr = h('div', { class: 'tf' });
+    for (var c = 0; c < 10; c++){
+      var i = f * 10 + c, cls = 'tc';
+      if (i < total){
+        cls += ' on';
+        if (mode === 'add' && i >= first) cls += ' b';
+        if (mode === 'sub' && i >= first - second) cls += ' x';
+      }
+      fr.append(h('span', { class: cls }));
+    }
+    wrap.append(fr);
+  }
+  return wrap;
+}
+function hops(start, parts, op){
+  var el = h('div', { class: 'hops', 'aria-hidden': 'true' }), v = start;
+  el.append(h('span', { class: 'hop-n' }, v));
+  parts.forEach(function(d){ if (!d) return; v = op === '+' ? v + d : v - d; el.append(h('span', { class: 'hop-a' }, (op === '+' ? '+' : '−') + d + ' ➜'), h('span', { class: 'hop-n' }, v)); });
+  return el;
+}
+function makeExplain(w){
+  var a = w.a, b = w.b, A = w.ans, pic, text;
+  if (w.op === '+' && A <= 20){
+    var big = Math.max(a, b), small = Math.min(a, b), need = 10 - big;
+    pic = tenFrames(big, small, 'add');
+    text = (big < 10 && A > 10) ? 'Make a ten! ' + big + ' + ' + need + ' = 10. Then ' + (small - need) + ' more makes ' + A + '.'
+         : big + ' and ' + small + ' more make ' + A + '.';
+  } else if (w.op === '−' && a <= 20){
+    pic = tenFrames(a, b, 'sub');
+    text = 'Start with ' + a + '. Take away ' + b + '. ' + A + ' are left.';
+  } else if (w.op === '+' || w.op === '−'){
+    var tens = Math.floor(b / 10) * 10, ones = b % 10, mid = w.op === '+' ? a + tens : a - tens;
+    pic = hops(a, [tens, ones], w.op);
+    text = (w.op === '+' ? 'Add' : 'Take away') + ' the tens first: ' + a + ' ' + w.op + ' ' + tens + ' = ' + mid + '. Then the ones: ' + mid + ' ' + w.op + ' ' + ones + ' = ' + A + '.';
+  } else if (w.op === '×'){
+    pic = (a <= 12 && b <= 12) ? dotGrid(a, b) : null;
+    var counts = []; for (var i = 1; i <= Math.min(a, 12); i++) counts.push(i * b);
+    text = a + ' rows of ' + b + '. Count by ' + b + 's: ' + counts.join(', ') + (a > 12 ? '…' : '') + '. That’s ' + A + '!';
+  } else {
+    pic = (b <= 12 && A <= 12) ? dotGrid(b, A) : null;
+    text = 'Share ' + a + ' into ' + b + ' equal rows. Each row gets ' + A + '.';
+  }
+  return { el: h('div', { class: 'explain' }, pic, h('p', { class: 'explain-text' }, text)), say: text };
+}
+function showMathOops(w){
+  var stage = $('stage'); G.spell = null;
+  var ex = makeExplain(w), qid = G.qid, ans = '', done = false;
+  var box = h('div', { class: 'feedback oops' }, h('div', { class: 'big-emoji', 'aria-hidden': 'true' }, '💪'), h('h2', null, 'Nice try!'),
+    h('p', null, "Let's figure it out together:"), ex.el);
+  var prob = h('div', { class: 'problem' });
+  var note = h('p', { class: 'mic-status', 'aria-live': 'polite' }, 'Now you try! Type the answer.');
+  var check = h('button', { class: 'btn btn-primary check-btn', type: 'button' }, 'Check ✓');
+  function renderProb(){ prob.replaceChildren(w.w + ' = ', h('span', { class: 'num-ans' + (ans ? ' has' : '') }, ans || '?')); }
+  function doCheck(){
+    if (done || !G || G.qid !== qid) return;
+    if (!ans){ note.textContent = 'Type the answer first, then tap Check ✓'; return; }
+    if (Number(ans) === w.ans){
+      done = true; keyHandler = null; confetti(12);
+      note.textContent = 'That’s it! 🎉';
+      speak("That's it! " + mathPlain(w) + ' is ' + w.ans + '.');
+      gameTimer(nextQuestion, 1600);
+    } else {
+      ans = ''; renderProb(); prob.classList.remove('shake'); void prob.offsetWidth; prob.classList.add('shake');
+      note.textContent = 'Not quite. Look at the picture and count again. 👀';
+    }
+  }
+  function onKey(k){
+    if (done) return true;
+    if (k === 'enter'){ doCheck(); return true; }
+    if (k === 'back'){ ans = ans.slice(0, -1); renderProb(); return true; }
+    if (k === 'clear'){ ans = ''; renderProb(); return true; }
+    if (/^[0-9]$/.test(k) && ans.length < 4){ ans = ans === '0' ? k : ans + k; renderProb(); }
+    return true;
+  }
+  check.addEventListener('click', doCheck);
+  renderProb();
+  stage.replaceChildren(box, prob, note, check, makeNumpad(onKey));
+  keyHandler = onKey;
+  speak('Nice try! ' + ex.say + ' Now you try.');
+}
+
 /* ---------- physical keyboard ---------- */
 document.addEventListener('keydown', function(e){
   if (!keyHandler) return;
@@ -1471,7 +2018,7 @@ document.addEventListener('keydown', function(e){
   else if (k === '’' || k === '‘') k = "'";
   else if (k && k.length === 1) k = k.toLowerCase();
   else return;
-  if (!/^[a-z'\-]$/.test(k) && k !== 'back' && k !== 'enter') return;
+  if (!/^[a-z0-9'\-]$/.test(k) && k !== 'back' && k !== 'enter') return;
   if (e.repeat && k !== 'back') { e.preventDefault(); return; }
   var handled = keyHandler(k);
   if (handled !== false) e.preventDefault();
@@ -1663,6 +2210,15 @@ $('switchBtn').addEventListener('click', function(){ cancelSpeech(); renderWho()
 $('playBtn').addEventListener('click', startRound);
 $('typeBtn').addEventListener('click', startTyping);
 $('reviewBtn').addEventListener('click', startReview);
+function setSubject(sub){ var p = cur(); if (!p || p.subject === sub) return; p.subject = sub; save(); setMsg($('homeMsg'), ''); renderHome(); }
+$('subSpell').addEventListener('click', function(){ setSubject('spell'); });
+$('subMath').addEventListener('click', function(){ setSubject('math'); });
+$('addMathBtn').addEventListener('click', onAddMath);
+twoTap($('mathClearBtn'), '🧹 Clear all math', 'Tap again to clear all math facts', function(){
+  var p = cur(); if (!p) return;
+  p.math.items = []; p.math.sets = []; save(); renderHome();
+  setMsg($('mathMsg'), 'Cleared! Pick new facts to practice above.', 'good');
+});
 $('addWordsBtn').addEventListener('click', onAddWords);
 $('copyBtn').addEventListener('click', copyList);
 twoTap($('clearBtn'), '🧹 Start a new list', 'Tap again: save this list and start fresh', function(){
