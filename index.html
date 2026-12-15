@@ -154,9 +154,6 @@ details.card>summary{cursor:pointer;font-weight:600;font-size:1.2rem;min-height:
 details.card>summary::-webkit-details-marker{display:none}
 details.card>summary::after{content:"▾";margin-left:auto;color:var(--muted)}
 details[open].card>summary::after{content:"▴"}
-.voices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.voices .btn{font-size:1rem;min-height:56px}
-.voices .btn[aria-pressed="true"]{background:var(--sky);color:var(--sky-ink);box-shadow:0 4px 0 var(--sky-deep)}
 .privacy{font-size:.9rem;color:var(--muted);text-align:center}
 
 /* Play */
@@ -208,6 +205,8 @@ details[open].card>summary::after{content:"▴"}
 .kb-row{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px}
 .key{grid-column:span 2;appearance:none;min-height:48px;border-radius:10px;border:1px solid var(--line);border-bottom:5px solid var(--thumb);background:var(--key);color:var(--key-ink);font-size:1.25rem;font-weight:600;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;min-width:0}
 .kb-row.r1 .key:first-child{grid-column:2 / span 2}
+.key{position:relative}
+.key.bump::after{content:"";position:absolute;left:50%;bottom:6px;width:14px;height:3px;margin-left:-7px;border-radius:2px;background:currentColor;opacity:.75}
 .key.back{grid-column:span 2;font-size:1.15rem;border-bottom-color:var(--pinky)}
 .key.f-pinky{border-bottom-color:var(--pinky)}
 .key.f-ring{border-bottom-color:var(--ring)}
@@ -347,13 +346,6 @@ details[open].card>summary::after{content:"▴"}
     <textarea id="copyFallback" class="text-in" readonly hidden aria-label="Word list to copy"></textarea>
   </div>
 
-  <details class="card" id="voiceCard">
-    <summary>🔊 Voice</summary>
-    <p class="hint">Tap a voice to hear it.</p>
-    <div id="voiceList" class="voices"></div>
-    <p id="voiceMsg" class="msg" aria-live="polite"></p>
-  </details>
-
   <p class="privacy">🔒 Words and progress stay on this device. Only a photo you scan is sent, and only to read the words.</p>
 </section>
 
@@ -417,7 +409,7 @@ function cleanName(n){ return String(n == null ? '' : n).replace(/[\u0000-\u001f
 /* ---------- storage ---------- */
 var KEY = 'spellingSafari.v1';
 var storageOK = true;
-var store = { players: [], current: null, voice: 'us_f' };
+var store = { players: [], current: null };
 
 function sanitizePlayer(p){
   if (!p || typeof p !== 'object') return null;
@@ -444,7 +436,6 @@ function load(){
       var ids = {};
       store.players = d.players.map(sanitizePlayer).filter(function(p){ if (!p) return false; if (ids[p.id]) p.id = uid(); ids[p.id] = 1; return true; });
     }
-    if (typeof d.voice === 'string' && VOICE_OPTS.some(function(o){ return o.key === d.voice; })) store.voice = d.voice;
     if (store.players.some(function(p){ return p.id === d.current; })) store.current = d.current;
   } catch(e){ /* corrupted data: start fresh */ }
 }
@@ -588,16 +579,10 @@ function copyList(){
 }
 
 /* ---------- Voices (speech synthesis) ---------- */
-var VOICE_OPTS = [
-  { key: 'us_f', label: '👩 Friendly woman (US)', lang: 'en-us', g: 'f' },
-  { key: 'us_m', label: '👨 Kind man (US)', lang: 'en-us', g: 'm' },
-  { key: 'gb_f', label: '🇬🇧 English woman', lang: 'en-gb', g: 'f' },
-  { key: 'gb_m', label: '🇬🇧 English man', lang: 'en-gb', g: 'm', needMale: true },
-  { key: 'au_f', label: '🇦🇺 Australian woman', lang: 'en-au', g: 'f' },
-  { key: 'au_m', label: '🇦🇺 Australian man', lang: 'en-au', g: 'm', needMale: true }
-];
+// The app always reads in a US woman's voice: Ava if installed (Premium/Enhanced first), else the best other US woman.
+var VOICE = { key: 'us_f', lang: 'en-us', g: 'f' };
 var PREF = {
-  'en-us': { f: ['samantha','ava','allison','jenny','aria','zira','susan','joelle','nicky','michelle','emma','ana','zoe','evelyn'],
+  'en-us': { f: ['ava','zoe','samantha','allison','jenny','aria','zira','susan','joelle','nicky','michelle','emma','ana','evelyn','noelle'],
              m: ['guy','davis','christopher','eric','alex','aaron','david','andrew','brian','tom','roger','steffan','evan','nathan','tony','mark'] },
   'en-gb': { f: ['kate','serena','libby','sonia','martha','stephanie','hazel','maisie','mia','bella','susan','emily'],
              m: ['daniel','arthur','oliver','ryan','thomas','george','malcolm','alfie','elliot','noah','ethan'] },
@@ -642,27 +627,7 @@ function pickVoice(opt){
   if (vs.length) voiceCache[opt.key] = best;   // only cache once voices have loaded
   return best;
 }
-function availableVoiceOpts(){ return VOICE_OPTS.filter(function(o){ return !o.needMale || pickVoice(o); }); }
-function currentVoiceOpt(){
-  var av = availableVoiceOpts();
-  for (var i = 0; i < av.length; i++) if (av[i].key === store.voice) return av[i];
-  return VOICE_OPTS[0];
-}
-function renderVoices(){
-  var box = $('voiceList'); if (!box) return;
-  box.replaceChildren();
-  if (!hasTTS){ setMsg($('voiceMsg'), "This browser can't read words aloud, so the game will show words on screen instead.", 'warn'); return; }
-  var curOpt = currentVoiceOpt();
-  availableVoiceOpts().forEach(function(o){
-    box.append(h('button', { class: 'btn btn-ghost', type: 'button', 'aria-pressed': o.key === curOpt.key ? 'true' : 'false', onclick: function(){
-      store.voice = o.key; save(); renderVoices();
-      speak("Hi! I'm your spelling buddy. Let's spell friend.");
-      var v = pickVoice(o);
-      setMsg($('voiceMsg'), v ? 'Using: ' + v.name : 'Using the default voice on this device.');
-    } }, o.label));
-  });
-}
-function onVoicesChanged(){ voiceCache = {}; renderVoices(); }
+function onVoicesChanged(){ voiceCache = {}; }
 if (hasTTS){
   try { window.speechSynthesis.addEventListener('voiceschanged', onVoicesChanged); } catch(e){ try { window.speechSynthesis.onvoiceschanged = onVoicesChanged; } catch(e2){} }
 }
@@ -684,7 +649,7 @@ function speak(text){
     function fin(){ if (done) return; done = true; clearTimeout(timer); resolve(); }
     try {
       var u = new SpeechSynthesisUtterance(text);
-      var v = pickVoice(currentVoiceOpt());
+      var v = pickVoice(VOICE);
       if (v){ u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
       u.rate = 0.85; u.pitch = 1.05; u.volume = 1;
       u.onend = fin; u.onerror = fin;
@@ -901,7 +866,7 @@ function makeKeyboard(onKey){
   ROWS.forEach(function(r, ri){
     var row = h('div', { class: 'kb-row r' + ri });
     r.split('').forEach(function(c){
-      var b = h('button', { class: 'key f-' + FINFO[FINGER_OF[c]].cls, type: 'button', 'data-k': c, 'aria-label': keyName(c) }, c);
+      var b = h('button', { class: 'key f-' + FINFO[FINGER_OF[c]].cls + (c === 'f' || c === 'j' ? ' bump' : ''), type: 'button', 'data-k': c, 'aria-label': keyName(c) + (c === 'f' || c === 'j' ? ' (home key with a bump)' : '') }, c);
       keys[c] = b; row.append(b);
     });
     if (ri === 2) row.append(h('button', { class: 'key back', type: 'button', 'data-k': 'back', 'aria-label': 'Backspace' }, '⌫'));
@@ -1570,8 +1535,7 @@ $('quitBtn').addEventListener('click', goHome);
 
 load();
 makeTouchIcon();
-renderVoices();
-[300, 1200, 3000].forEach(function(ms){ setTimeout(function(){ voiceCache = {}; renderVoices(); }, ms); });
+[300, 1200, 3000].forEach(function(ms){ setTimeout(function(){ voiceCache = {}; }, ms); });
 if (cur()) goHome(); else renderWho();
 if (!storageOK) $('storageNote').hidden = false;
 })();
