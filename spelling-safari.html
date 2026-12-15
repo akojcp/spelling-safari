@@ -183,9 +183,11 @@ details[open].card>summary::after{content:"▴"}
 .blank.has{border-bottom-color:var(--sky)}
 .blank.extra{border-bottom-color:var(--oops);color:var(--oops-ink)}
 .ans-input{position:absolute;inset:0;opacity:0;font-size:16px;width:100%;height:100%;border:0;background:transparent;caret-color:transparent}
-.act-row{display:grid;grid-template-columns:3fr 2fr;gap:10px}
+.act-row{display:grid;grid-template-columns:2fr 3fr;gap:10px}
 .act-row.solo{grid-template-columns:1fr}
-.act-row .btn{min-height:58px;padding:8px 10px}
+.act-row .btn{min-height:68px;padding:8px 10px}
+.act-row .mic{font-size:1rem;font-weight:500}
+.check-btn{font-size:1.5rem;font-weight:700;border-radius:22px}
 .info-row{display:flex;flex-wrap:wrap;gap:0 10px;align-items:center;justify-content:center;text-align:center}
 .mic{font-size:1.1rem}
 .mic.on{background:var(--oops);color:#fff;box-shadow:0 4px 0 var(--oops-deep);animation:pulse 1.2s ease-in-out infinite}
@@ -686,7 +688,7 @@ useCap('dictation').then(function(d){
 
 /* ---------- Speech recognition ---------- */
 var SRClass = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-var srBlocked = false, micArmed = false, voiceOff = false;
+var srBlocked = false, micArmed = false, voiceOff = false, preferTyping = false;  // voiceOff: mic unusable; preferTyping: child chose the keyboard
 var rec = null, listenWanted = false, carry = '', lastLetters = '', pauseTimer = null, restarts = 0;
 function voiceSupported(){ return !voiceOff && ((dict && !dictDead) || (SRClass && !srBlocked)); }
 
@@ -778,7 +780,7 @@ function pauseVoice(){
   return false;
 }
 function resumeVoice(){
-  if (!G || !G.spell || G.answered || voiceOff || !micArmed) return;
+  if (!G || !G.spell || G.answered || voiceOff || preferTyping || !micArmed) return;
   if (dict && !dictDead && dictState !== 'idle'){
     dictIgnoreUntil = Date.now() + 350; dictFinal = ''; dictPartial = '';
     micStatus('Listening… say each letter, like “C… A… T”.'); setMicUI('on');
@@ -798,7 +800,7 @@ function stopAllVoice(){
 }
 function micTap(){
   if (!G || !G.spell || G.answered) return;
-  micArmed = true;
+  micArmed = true; preferTyping = false;
   var on = !!rec || (dict && !dictDead && dictState !== 'idle' && Date.now() >= dictIgnoreUntil);
   if (on){ // toggle off
     if (rec){ stopNative(); carry = lastLetters; }
@@ -1118,10 +1120,10 @@ function renderSpell(stage, w){
   stage.append(qHead('Hear it, then spell it', plural(word.length, 'letter') + '. Say or type the letters.', word));
   var blanks = h('div', { class: 'blanks' });
   var input = h('input', { id: 'ansInput', class: 'ans-input', type: 'text', inputmode: 'none', autocomplete: 'off', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'Your spelling' });
-  var micBtn = h('button', { class: 'btn btn-sun mic', type: 'button', 'aria-pressed': 'false' }, '🎤 Say the letters');
+  var micBtn = h('button', { class: 'btn btn-ghost mic', type: 'button', 'aria-pressed': 'false' }, '🎤 Say the letters');
   var typeLink = h('button', { class: 'link-btn', type: 'button' }, '⌨️ Type instead');
   var status = h('p', { class: 'mic-status', 'aria-live': 'polite' });
-  var checkBtn = h('button', { class: 'btn btn-primary', type: 'button', disabled: true }, 'Check ✓');
+  var checkBtn = h('button', { class: 'btn btn-primary check-btn', type: 'button' }, 'Check ✓');
   var micRow = h('div', { class: 'act-row' }, micBtn, checkBtn);
   var infoRow = h('div', { class: 'info-row' }, status, typeLink);
   var kb = makeKeyboard(function(k){ return onKey(k, true); });
@@ -1136,11 +1138,16 @@ function renderSpell(stage, w){
     }
     blanks.append(input);
     input.value = S.answer;
-    checkBtn.disabled = !S.answer.length;
   }
   S.setAnswer = function(a){ S.answer = a; renderBlanks(); };
-  S.check = function(){ if (G.answered || !S.answer) return; stopNative(); dictIgnoreUntil = Infinity; answer(S.answer === word); };
-  S.voiceGone = function(t){ micBtn.hidden = true; typeLink.hidden = true; micRow.classList.add('solo'); status.textContent = t; };
+  S.check = function(){ if (G.answered) return; if (!S.answer){ status.textContent = 'Spell the word first, then tap Check ✓'; return; } stopNative(); dictIgnoreUntil = Infinity; answer(S.answer === word); };
+  function applyMode(){
+    var canVoice = voiceSupported(), typing = !canVoice || preferTyping;
+    micBtn.hidden = typing; micRow.classList.toggle('solo', typing);
+    typeLink.hidden = !canVoice;
+    typeLink.textContent = preferTyping ? '🎤 Say the letters instead' : '⌨️ Type instead';
+  }
+  S.voiceGone = function(t){ applyMode(); status.textContent = t; };
   function onKey(k, fromTap){
     if (G.answered) return true;
     if (fromTap && (rec || (dict && dictState !== 'idle' && Date.now() >= dictIgnoreUntil))){ // tapping keys pauses listening
@@ -1157,16 +1164,19 @@ function renderSpell(stage, w){
   input.addEventListener('input', function(){ var v = cleanWord(input.value).slice(0, word.length + 3); if (v !== S.answer){ S.setAnswer(v); carry = v; lastLetters = v; } });
   micBtn.addEventListener('click', micTap);
   typeLink.addEventListener('click', function(){
-    voiceOff = true; stopAllVoice();
-    micBtn.hidden = true; typeLink.hidden = true; micRow.classList.add('solo');
-    status.textContent = 'Okay! Tap the letters on the keyboard. ⌨️';
+    if (preferTyping){            // back to voice: start listening right away (this tap counts as permission)
+      preferTyping = false; applyMode(); micTap();
+    } else {
+      preferTyping = true; stopAllVoice(); applyMode();
+      status.textContent = 'Okay! Tap the letters on the keyboard. ⌨️';
+    }
   });
   checkBtn.addEventListener('click', S.check);
   renderBlanks();
-  if (!voiceSupported()){
-    micBtn.hidden = true; typeLink.hidden = true; micRow.classList.add('solo');
-    status.textContent = voiceOff ? 'Tap the letters on the keyboard. ⌨️' : "Let's use the keyboard to spell it! ⌨️";
-  } else if (!micArmed) status.textContent = 'Tap 🎤 and say each letter, or use the keyboard.';
+  applyMode();
+  if (!voiceSupported()) status.textContent = "Let's use the keyboard to spell it! ⌨️";
+  else if (preferTyping) status.textContent = 'Tap the letters on the keyboard. ⌨️';
+  else if (!micArmed) status.textContent = 'Tap 🎤 and say each letter, or use the keyboard.';
   stage.append(blanks, micRow, infoRow, kb.el);
 }
 
