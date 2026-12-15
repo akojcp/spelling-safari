@@ -152,6 +152,13 @@ textarea.text-in{min-height:110px;resize:vertical;line-height:1.4;font-size:18px
 .legend{font-size:.95rem;color:var(--muted)}
 details.card>summary{cursor:pointer;font-weight:600;font-size:1.2rem;min-height:40px;display:flex;align-items:center;list-style:none}
 details.card>summary::-webkit-details-marker{display:none}
+details.past{border:2px solid var(--line);border-radius:18px;background:var(--bg)}
+details.past>summary{cursor:pointer;list-style:none;min-height:52px;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600;font-size:1.05rem}
+details.past>summary::-webkit-details-marker{display:none}
+details.past[open]>summary{border-bottom:2px solid var(--line)}
+.past-count{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.past-body{padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+.chip.static{padding-right:12px}
 details.card>summary::after{content:"▾";margin-left:auto;color:var(--muted)}
 details[open].card>summary::after{content:"▴"}
 .privacy{font-size:.9rem;color:var(--muted);text-align:center}
@@ -348,6 +355,13 @@ details[open].card>summary::after{content:"▴"}
     <textarea id="copyFallback" class="text-in" readonly hidden aria-label="Word list to copy"></textarea>
   </div>
 
+  <div class="card" id="pastCard" hidden>
+    <h2>📚 Past lists</h2>
+    <p class="hint">Old lists are saved here when you tap “Start a new list”. Tap one to see its words.</p>
+    <div id="pastLists" class="stack"></div>
+    <p id="pastMsg" class="msg" aria-live="polite"></p>
+  </div>
+
   <p class="privacy">🔒 Words and progress stay on this device. Only a photo you scan is sent, and only to read the words.</p>
 </section>
 
@@ -413,11 +427,10 @@ var KEY = 'spellingSafari.v1';
 var storageOK = true;
 var store = { players: [], current: null };
 
-function sanitizePlayer(p){
-  if (!p || typeof p !== 'object') return null;
-  var name = cleanName(p.name); if (!name) return null;
+var MAX_PAST = 60;
+function sanitizeWords(arr){
   var words = [], seen = {};
-  if (Array.isArray(p.words)) p.words.forEach(function(w){
+  if (Array.isArray(arr)) arr.forEach(function(w){
     if (!w || typeof w !== 'object') return;
     var word = cleanWord(w.w); if (!word || seen[word]) return;
     seen[word] = 1;
@@ -425,7 +438,31 @@ function sanitizePlayer(p){
     var mastered = !!w.mastered || streak >= 3;
     words.push({ w: word, streak: mastered ? 3 : streak, misses: clampInt(w.misses, 0, 99999), mastered: mastered });
   });
-  return { id: (typeof p.id === 'string' && p.id) ? p.id.slice(0, 40) : uid(), name: name, words: words, stars: clampInt(p.stars, 0, 1e7) };
+  return words;
+}
+function sanitizeList(l){
+  if (!l || typeof l !== 'object') return null;
+  var words = sanitizeWords(l.words); if (!words.length) return null;
+  return { id: (typeof l.id === 'string' && l.id) ? l.id.slice(0, 40) : uid(), started: clampInt(l.started, 0, 9e15) || Date.now(), saved: clampInt(l.saved, 0, 9e15) || Date.now(), words: words, stars: clampInt(l.stars, 0, 1e7) };
+}
+function sanitizePlayer(p){
+  if (!p || typeof p !== 'object') return null;
+  var name = cleanName(p.name); if (!name) return null;
+  var past = Array.isArray(p.pastLists) ? p.pastLists.map(sanitizeList).filter(Boolean).slice(0, MAX_PAST) : [];
+  return { id: (typeof p.id === 'string' && p.id) ? p.id.slice(0, 40) : uid(), name: name, words: sanitizeWords(p.words), stars: clampInt(p.stars, 0, 1e7),
+           listStarted: clampInt(p.listStarted, 0, 9e15) || null, pastLists: past };
+}
+// Moves the current list into Past lists (newest first). Returns false if there was nothing to save.
+function archiveCurrent(p){
+  if (!p.words.length) return false;
+  p.pastLists.unshift({ id: uid(), started: p.listStarted || Date.now(), saved: Date.now(), words: p.words, stars: p.stars });
+  if (p.pastLists.length > MAX_PAST) p.pastLists.length = MAX_PAST;
+  p.words = []; p.stars = 0; p.listStarted = null;
+  return true;
+}
+function fmtDate(t){
+  try { var d = new Date(t), now = new Date(); return d.toLocaleDateString(undefined, d.getFullYear() === now.getFullYear() ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' }); }
+  catch(e){ return ''; }
 }
 function load(){
   var raw = null;
@@ -510,7 +547,7 @@ function addPlayer(){
   var inp = $('newName'), n = cleanName(inp.value), msg = $('whoMsg');
   if (!n){ setMsg(msg, 'Type a name first (up to 16 letters).', 'warn'); inp.focus(); return; }
   if (nameTaken(n)){ setMsg(msg, 'There is already a player called ' + n + '.', 'warn'); return; }
-  var p = { id: uid(), name: n, words: [], stars: 0 };
+  var p = { id: uid(), name: n, words: [], stars: 0, listStarted: null, pastLists: [] };
   store.players.push(p); store.current = p.id; save();
   inp.value = ''; setMsg(msg, '');
   goHome();
@@ -523,8 +560,35 @@ function goHome(){
   setMsg($('homeMsg'), ''); setMsg($('copyMsg'), ''); $('copyFallback').hidden = true;
   renderHome(); show('home');
 }
+function renderPast(p){
+  var box = $('pastLists'); box.replaceChildren();
+  $('pastCard').hidden = !p.pastLists.length;
+  p.pastLists.forEach(function(l){
+    var m = l.words.filter(function(w){ return w.mastered; }).length;
+    var chips = h('div', { class: 'chips' });
+    l.words.forEach(function(w){ chips.append(h('span', { class: 'chip static' + (w.mastered ? ' done' : '') }, h('span', { 'aria-hidden': 'true', text: growth(w) }), h('span', { class: 'cw', text: w.w }))); });
+    var useBtn = h('button', { class: 'btn btn-primary small', type: 'button' }, '↩️ Practice this list again');
+    useBtn.addEventListener('click', function(){
+      var hadCurrent = archiveCurrent(p);
+      p.pastLists = p.pastLists.filter(function(x){ return x !== l; });
+      p.words = l.words; p.stars = l.stars; p.listStarted = l.started;
+      save(); renderHome();
+      setMsg($('homeMsg'), 'Back to the list from the week of ' + fmtDate(l.started) + '!' + (hadCurrent ? ' Your other list was saved under 📚 Past lists.' : ''), 'good');
+      try { window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); } catch(e){ window.scrollTo(0, 0); }
+    });
+    var delBtn = h('button', { class: 'btn btn-ghost small', type: 'button' });
+    twoTap(delBtn, '🗑️ Delete', 'Tap again to delete', function(){
+      p.pastLists = p.pastLists.filter(function(x){ return x !== l; }); save(); renderPast(p);
+      setMsg($('pastMsg'), 'Deleted that list.', 'good');
+    });
+    box.append(h('details', { class: 'past' },
+      h('summary', null, h('span', null, '📅 Week of ' + fmtDate(l.started)), h('span', { class: 'past-count' }, m + '/' + l.words.length + ' 🌸 · ⭐ ' + l.stars)),
+      h('div', { class: 'past-body' }, chips, h('div', { class: 'tools' }, useBtn, delBtn))));
+  });
+}
 function renderHome(){
   var p = cur(); if (!p) return;
+  renderPast(p); setMsg($('pastMsg'), '');
   $('homeTitle').textContent = 'Hi, ' + p.name + '!';
   var m = masteredCount(p), n = p.words.length;
   $('progText').textContent = m + ' of ' + n + ' mastered · ⭐ ' + p.stars + ' stars';
@@ -544,12 +608,13 @@ function renderHome(){
 function addWords(list){
   var p = cur(); if (!p) return { added: 0, dup: 0 };
   var have = {}; p.words.forEach(function(w){ have[w.w] = 1; });
-  var added = 0, dup = 0;
+  var added = 0, dup = 0, wasEmpty = !p.words.length;
   list.forEach(function(raw){
     var w = cleanWord(raw); if (!w) return;
     if (have[w]){ dup++; return; }
     have[w] = 1; p.words.push({ w: w, streak: 0, misses: 0, mastered: false }); added++;
   });
+  if (added && wasEmpty) p.listStarted = Date.now();
   if (added) save();
   return { added: added, dup: dup };
 }
@@ -1533,10 +1598,10 @@ $('playBtn').addEventListener('click', startRound);
 $('typeBtn').addEventListener('click', startTyping);
 $('addWordsBtn').addEventListener('click', onAddWords);
 $('copyBtn').addEventListener('click', copyList);
-twoTap($('clearBtn'), '🧹 Start a new list', 'Tap again to clear all words', function(){
+twoTap($('clearBtn'), '🧹 Start a new list', 'Tap again: save this list and start fresh', function(){
   var p = cur(); if (!p) return;
-  p.words = []; p.stars = 0; save(); renderHome();
-  setMsg($('copyMsg'), 'Fresh start! Add the new list above. ✨', 'good');
+  var saved = archiveCurrent(p); save(); renderHome();
+  setMsg($('copyMsg'), saved ? 'Saved! Your old list is under 📚 Past lists. Add the new words above. ✨' : 'Fresh start! Add the new list above. ✨', 'good');
 });
 $('quitBtn').addEventListener('click', goHome);
 ['camIn','upIn'].forEach(function(id){
